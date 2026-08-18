@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ค้นหาสายรถ — Route Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2430;
+    --ink-soft:#4b5563;
+    --paper:#f3f4f1;
+    --paper-raised:#ffffff;
+    --line-border:#dcded8;
+
+    --l1:#e4572e; /* สาย 1 rung charoen */
+    --l2:#17968f; /* สาย 2 sathorn */
+    --l3:#d7a600; /* สาย 3 charoenrat */
+    --l4:#2e6fab; /* สาย 4 charoenkrung */
+    --l5:#a23e48; /* สาย 5 suanplu */
+    --l6:#6a4c93; /* สาย 6 bangrak-silom */
+    --l7:#3d8f52; /* สาย 7 chula-silom */
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line-border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-border) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px;}
+
+  header{
+    padding:28px 0 18px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:8px;height:8px;
+    background:var(--ink);
+    display:inline-block;
+    border-radius:1px;
+  }
+  h1{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:44px;
+    line-height:1.02;
+    margin:6px 0 4px;
+    letter-spacing:-.01em;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:46ch;
+  }
+
+  /* search */
+  .search-box{
+    margin-top:22px;
+    background:var(--paper-raised);
+    border:2px solid var(--ink);
+    border-radius:10px;
+    display:flex;
+    align-items:stretch;
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .search-box input{
+    flex:1;
+    border:none;
+    background:transparent;
+    outline:none;
+    padding:16px 14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:var(--ink);
+    min-width:0;
+  }
+  .search-box input::placeholder{
+    color:#b7bab2;
+    font-weight:500;
+  }
+  .search-box .go{
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:0 18px;
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .search-box .mic{
+    background:transparent;
+    border:none;
+    border-left:2px solid var(--ink);
+    padding:0 16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--ink);
+    flex:0 0 auto;
+    transition:background .15s ease, color .15s ease;
+  }
+  .search-box .mic svg{width:20px;height:20px;}
+  .search-box .mic.listening{
+    background:#d64545;
+    color:#fff;
+    animation:pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.45);}
+    50%{box-shadow:0 0 0 8px rgba(214,69,69,0);}
+  }
+  .search-box .go{border-radius:0;}
+  .search-box .mic:last-child{border-radius:0 7px 7px 0;}
+  .voice-status{
+    font-size:12.5px;
+    color:#d64545;
+    margin-top:8px;
+    font-weight:600;
+    display:none;
+  }
+  .voice-status.show{display:block;}
+  .search-hint{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:8px;
+  }
+
+  /* result card */
+  #result{margin-top:22px;}
+  .result-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line-border);
+    border-radius:12px;
+    overflow:hidden;
+    animation:rise .28s ease;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .result-head{
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    color:#fff;
+  }
+  .line-tag{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:15px;
+    background:rgba(255,255,255,.22);
+    padding:5px 12px;
+    border-radius:999px;
+    letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .result-head .rname{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:24px;
+    line-height:1.1;
+  }
+  .result-head .rcode{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    opacity:.85;
+  }
+
+  .result-body{padding:16px 20px 20px;}
+  .meta-row{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .meta{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .meta b{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:18px;
+    color:var(--ink);
+    font-weight:700;
+  }
+
+  .stop-strip{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    overflow-x:auto;
+    padding:10px 0 4px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .stop-dot{
+    flex:0 0 auto;
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--line-border);
+  }
+  .stop-dot.active{
+    width:14px;height:14px;
+    outline:2px solid var(--ink);
+    outline-offset:2px;
+  }
+  .stop-line{
+    flex:1 1 auto;
+    height:2px;
+    background:var(--line-border);
+    min-width:6px;
+  }
+
+  .not-found{
+    background:var(--paper-raised);
+    border:1px dashed var(--line-border);
+    border-radius:12px;
+    padding:24px 20px;
+    text-align:center;
+    color:var(--ink-soft);
+  }
+  .not-found b{color:var(--ink);}
+
+  /* lines grid */
+  .section-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:34px 0 12px;
+  }
+  .lines-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+    gap:10px;
+  }
+  .line-chip{
+    border:none;
+    border-radius:10px;
+    padding:14px 14px 12px;
+    text-align:left;
+    cursor:pointer;
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    position:relative;
+    overflow:hidden;
+    transition:transform .12s ease;
+  }
+  .line-chip:hover{transform:translateY(-2px);}
+  .line-chip .num{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:30px;
+    line-height:1;
+    display:block;
+  }
+  .line-chip .cnt{
+    font-size:12px;
+    opacity:.85;
+    margin-top:4px;
+    display:block;
+  }
+
+  /* line detail */
+  .line-panel{
+    margin-top:16px;
+    background:var(--paper-raised);
+    border:1px solid var(--line-border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .line-panel-head{
+    padding:14px 18px;
+    color:#fff;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .line-panel-head .t{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:22px;
+  }
+  .line-panel-head button{
+    background:rgba(255,255,255,.2);
+    border:none;
+    color:#fff;
+    width:26px;height:26px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:15px;
+    line-height:1;
+  }
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:10px 14px 8px;
+    border-bottom:1px solid var(--line-border);
+  }
+  tbody td{
+    padding:9px 14px;
+    font-size:14px;
+    border-bottom:1px solid #ececea;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafaf8;}
+  td.stopno{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--ink-soft);
+    width:32px;
+  }
+  td.code{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  footer{
+    max-width:720px;margin:40px auto 0;padding:0 18px;
+    font-size:12px;color:var(--ink-soft);
+    display:flex;justify-content:space-between;
+  }
+
+  @media (max-width:480px){
+    h1{font-size:36px;}
+    .search-box input{font-size:18px;padding:14px 10px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">คลังสินค้า · จัดส่ง</div>
+    <h1>สายไหน สาขาไหน<br>เช็คได้ที่นี่</h1>
+    <div class="sub">พิมพ์รหัสสาขา 5 หลัก หรือชื่อสาขา เพื่อดูว่าอยู่สายรถคันไหน พร้อมลำดับ Stop และรายชื่อสาขาทั้งสายสำหรับจัดสินค้า</div>
+  </header>
+
+  <div class="search-box">
+    <input id="searchInput" type="text" inputmode="numeric" placeholder="เช่น 05299 หรือ นนทรี" autocomplete="off">
+    <button class="go" onclick="doSearch()">ค้นหา</button>
+    <button class="mic" id="micBtn" onclick="toggleVoice()" title="ค้นหาด้วยเสียง" aria-label="ค้นหาด้วยเสียง">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="search-hint" id="searchHint">พิมพ์แล้วผลลัพธ์จะขึ้นทันที หรือกดไมค์เพื่อพูดรหัสสาขา</div>
+  <div class="voice-status" id="voiceStatus">🎙 กำลังฟัง... พูดรหัสสาขาหรือชื่อสาขา</div>
+
+  <div id="result"></div>
+
+  <div class="section-label">ดูทั้งสาย (7 สาย)</div>
+  <div class="lines-grid" id="linesGrid"></div>
+
+  <div id="linePanel"></div>
+
+  <footer>
+    <span>167 สาขา · 7 สาย</span>
+    <span>ค้นหาแบบออฟไลน์ในเครื่อง</span>
+  </footer>
+</div>
+
+<script>
+const LINE_COLORS = {1:'var(--l1)',2:'var(--l2)',3:'var(--l3)',4:'var(--l4)',5:'var(--l5)',6:'var(--l6)',7:'var(--l7)'};
+
+const DATA = {
+  1:[
+    [1,"05299","ตลาดรุ่งเจริญ สาธฯ"],[2,"06666","ถนนนนทรี"],[3,"01945","ซอยร่วมมิตร"],
+    [4,"22996","นนทรี 14 (PST)"],[5,"01375","โครงการ PST."],[6,"12189","นนทรี 14 แยก 9"],
+    [7,"14102","นนทรี 5"],[8,"08981","นนทรี 20"],[9,"01504","นราธิวาส 30"],
+    [10,"14135","ปตท.ยานนาวา"],[11,"00332","ช่องลมนนทรี"],[12,"09780","เซ็นทรัลพระราม 3"],
+    [13,"04154","สุวรรณคอนโด"],[14,"10934","สาธุประดิษฐ์ 34 แยก 11"],[15,"13535","สาธุประดิษฐ์ 58(ท้ายซอย)"],
+    [16,"05446","ปตท.พระราม 3"],[17,"06139","สาธุประดิษฐ์ 58 (ซอยพาสุข)"],[18,"00240","ปริยานนท์"],
+    [19,"04329","สาธุประดิษฐ์ 51"],[20,"09134","ตลาดลานทราย"],[21,"15920","ปากซอยสาธุประดิษฐ์ 49"],
+    [22,"08906","สาธุประดิษฐ์ 45"],[23,"00288","สาธุประดิษฐ์-33"],[24,"08368","สาธุประดิษฐ์ 34"]
+  ],
+  2:[
+    [1,"01285","ถนนจันทร์ 29"],[2,"00135","ถนนจันทร์ (รร.พระแม่มารี)"],[3,"03775","อยู่ดี 18"],
+    [4,"00322","จันทร์ 43 แยก 33"],[5,"08252","จันทร์ 43 แยก 39"],[6,"08980","หมู่บ้านศรีไทยวิลล่า"],
+    [7,"03918","สาธุประดิษฐ์ 28"],[8,"00150","สาธุประดิษฐ์-21"],[9,"14361","นราธิวาสฯ22 กลางซอย"],
+    [10,"04507","บางกอกการ์เด้นท์"],[11,"03309","TPI TOWER"],[12,"16090","Lumpini Water Cliff"],
+    [13,"13959","Belle Park"],[14,"03193","นราธิวาส 24"],[15,"07481","สาธุประดิษฐ์ 15"],
+    [16,"19869","สาธุประดิษฐ์ 11"],[17,"01232","สาธุประดิษฐ์ 6"],[18,"08740","จันทน์ 18"],
+    [19,"04920","จันทร์ 16 แยก 6"],[20,"10136","จันทร์ 16 แยก 1"],[21,"00024","ศูนย์การค้าวรรัตน์"],
+    [22,"09891","จันทร์ 16 แยก 16"],[23,"22967","The room Sathron (จันทน์ 18/7)"]
+  ],
+  3:[
+    [1,"04048","อยู่ดี 10"],[2,"07824","เจริญราษฎร์ 7"],[3,"03392","ราษฎร์อุทิศ 2"],
+    [4,"14638","ราษฎร์อุทิศ 2 จุด2"],[5,"23825","ราษฎร์อุทิศ 2 จุด 3"],[6,"09197","เจริญราษฎร์ 7 แยก 35"],
+    [7,"00634","ไทยวาโก้"],[8,"16677","เจริญราษฎร์ 7 แยก 7"],[9,"15587","PTTOR ถนนเจริญราษฎร์"],
+    [10,"13115","เจริญราษฎร์ตัดใหม่"],[11,"18561","Terminal 21 พระราม 3"],[12,"00448","ซอยประดู่ 1"],
+    [13,"02638","ชุมชนจันทร์ใน"],[14,"04888","แฉล้มนิมิตร ซอย 1"],[15,"00357","แฉล้มนิมิตร (มณีชวน)"],
+    [16,"06686","สุดประเสริฐ 9"],[17,"17627","เจริญกรุง 85 แยก 12"],[18,"05468","เจริญกรุง 84 (กลางซอย)"],
+    [19,"01827","เจริญกรุง 89"],[20,"05248","เจริญกรุง 103"],[21,"11793","ปตท.เจริญกรุง 87 City Model"],
+    [22,"08793","เจริญกรุง 72/2"],[23,"00122","เจริญกรุง-83 (บ้านใหม่)"],[24,"02122","เจริญกรุง 75"]
+  ],
+  4:[
+    [1,"01581","ซอยเย็นจิตร"],[2,"01418","ซ.บำเพ็ญกุศล"],[3,"01199","อยู่ดีตัดใหม่"],
+    [4,"18597","จันทน์ 42"],[5,"04674","เจริญกรุง 70"],[6,"01916","เจริญกรุง 69"],
+    [7,"16180","เจริญกรุง ซ.56"],[8,"00470","เจริญกรุง 57"],[9,"00139","เจริญกรุง-67(แสงจันทร์)"],
+    [10,"14920","เจริญกรุง ซ.63"],[11,"04112","เจริญราษฎร์ 2"],[12,"10783","จันทร์ 32"],
+    [13,"13100","เจริญราษฎร์ 1 แยก 9"],[14,"12123","THAI CC สมาคมหอการค้าไทย-จีน"],[15,"05410","สาทรสแควร์"],
+    [16,"22907","สาทรไพรม์"],[17,"00509","นราธิวาส ซ. 14"],[18,"08326","นราธิวาส 17"],
+    [19,"00298","พิชัย-2"],[20,"11496","สาทร 11 แยก 9"],[21,"08665","ชุมชนกุศลทอง"],
+    [22,"00198","เซนต์หลุยส์ ซอย3"],[23,"01039","กิตติพาณิชย์"],[24,"12049","จันทน์ 18/7 แยก 7"]
+  ],
+  5:[
+    [1,"19146","นางลิ้นจี่ซอย3"],[2,"04220","นางลิ้นจี่ ซอย 5"],[3,"16003","เย็นอากาศ 2"],
+    [4,"16018","ซอยอมร"],[5,"04505","พระราม 3 ซอย 77"],[6,"07532","แกรนด์สาทร"],
+    [7,"00738","สาธรคอนโด"],[8,"00553","ศรีบำเพ็ญ"],[9,"22732","Grande Centre Point ลุมพินี"],
+    [10,"11993","หอการค้าอินเดียไทย (สาทร ซอย)"],[11,"00793","ศาลาแดง (พระราม 4)"],[12,"14231","อาคารทิสโก้ สาทร premium"],
+    [13,"11713","โรงแรมเชดอน สาทร"],[14,"08457","สวนพลู การ์เด้น"],[15,"10670","สวนพลู ซอย 6"],
+    [16,"00671","สวนพลูวานิช"],[17,"00157","สวนพลู"],[18,"03995","สวนพลู ซอย 8"],
+    [19,"05356","สวนพลู-ศุภาลัย"],[20,"10288","นราธิวาส ซอย 7"],[21,"10254","บางกอกซิตี้-สาทร"],
+    [22,"06743","อาคารสาทรธานี"],[23,"01301","ซ.พิพัฒน์"],[24,"02433","Booth นราธิวาสราชนครินทร์ 4"]
+  ],
+  6:[
+    [1,"16095","BTS สุรศักดิ์"],[2,"15088","SVL House"],[3,"09939","ชาร์เตอร์สแควร์"],
+    [4,"00400","สาทรเหนือ"],[5,"19193","ตลาดบางรัก ไนท์บาร์ซ่า"],[6,"02707","เจริญเวียง"],
+    [7,"00109","เจริญกรุง-44 (บางรัก)"],[8,"06784","ศรีเวียง"],[9,"13288","โรงพยาบาลเลิดสิน"],
+    [10,"06805","เจริญกรุง 47/3"],[11,"07573","กสท. บางรัก"],[12,"14187","The room เจริญกรุง 30"],
+    [13,"16172","RIVER CITY BANGKOK"],[14,"00365","ท่าน้ำสี่พระยา"],[15,"05109","ถนนสุรวงศ์"],
+    [16,"14427","สีลมซอย 19"],[17,"05318","สีลม 26 (ซอยปราโมทย์)"],[18,"13156","ถนนปั้น (กลางซอย)"],
+    [19,"05119","สีลม 22"],[20,"11991","สีลม ซอย 9 KCC"],[21,"07227","สาทร 10"],
+    [22,"08410","สาทร 12"],[23,"00810","สาธรใต้"],[24,"10646","อาคาร AIA สาทร ทาวเวอร์"]
+  ],
+  7:[
+    [1,"02470","แก้วฟ้ามหานคร"],[2,"01756","ซ. แก้วฟ้า"],[3,"08876","สองพระ"],
+    [4,"01358","สะพานเตี้ย"],[5,"00306","นเรศ"],[6,"07249","ปากซอยพุทธโอสถ"],
+    [7,"05790","อาคารบางกอกสหประกันภัย"],[8,"10681","Red Planet Hotel"],[9,"00959","ไอ ที เอฟ สีลมพาเลส"],
+    [10,"02453","อนุมานราชธน"],[11,"16548","ถนนทรัพย์"],[12,"23145","IDEO จุฬา-สามย่าน"],
+    [13,"11497","วิช สามย่าน"],[14,"06410","จตุรัสจามจุรี"],[15,"11977","วอลล์สตรีททาวเวอร์"],
+    [16,"07019","รพ.กรุงเทพคริสเตียน สีลม"],[17,"03791","สีลม ซอย 5"],[18,"05490","สีลม 3 (ธ.กรุงเทพสำนักงานใหญ่)"],
+    [19,"01216","ธนิยะ"],[20,"14817","อาคารอุปการเวชกิจ รพ.จุฬา"],[21,"00856","สี่แยกอังรีดูนังต์"],
+    [22,"18222","silom EDGE"],[23,"01937","Booth นลิน (ศาลาแดง)"],[24,"00672","Booth อับดุลราฮิม"]
+  ]
+};
+
+// flat index for search: code -> {line, stop, name}
+const FLAT = [];
+Object.keys(DATA).forEach(line=>{
+  DATA[line].forEach(([stop,code,name])=>{
+    FLAT.push({line:Number(line), stop, code, name});
+  });
+});
+
+function renderLinesGrid(){
+  const grid = document.getElementById('linesGrid');
+  grid.innerHTML = Object.keys(DATA).map(line=>{
+    const count = DATA[line].length;
+    return `<button class="line-chip" style="background:${LINE_COLORS[line]}" onclick="showLine(${line})">
+      <span class="num">สาย ${line}</span>
+      <span class="cnt">${count} สาขา</span>
+    </button>`;
+  }).join('');
+}
+
+function showLine(line){
+  const rows = DATA[line];
+  const panel = document.getElementById('linePanel');
+  panel.innerHTML = `
+    <div class="line-panel">
+      <div class="line-panel-head" style="background:${LINE_COLORS[line]}">
+        <div class="t">สาย ${line} · ${rows.length} สาขา</div>
+        <button onclick="document.getElementById('linePanel').innerHTML=''">✕</button>
+      </div>
+      <table>
+        <thead><tr><th>Stop</th><th>รหัสสาขา</th><th>ชื่อสาขา</th></tr></thead>
+        <tbody>
+          ${rows.map(([stop,code,name])=>`<tr><td class="stopno">${stop}</td><td class="code">${code}</td><td>${name}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  panel.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderResult(matches, query){
+  const resultDiv = document.getElementById('result');
+  if(!query){ resultDiv.innerHTML=''; return; }
+
+  if(matches.length === 0){
+    resultDiv.innerHTML = `<div class="not-found">ไม่พบรหัส/ชื่อสาขา <b>"${escapeHtml(query)}"</b><br>ลองตรวจสอบรหัสอีกครั้ง หรือดูรายชื่อทั้งสายด้านล่าง</div>`;
+    return;
+  }
+
+  resultDiv.innerHTML = matches.slice(0,8).map(m=>{
+    const total = DATA[m.line].length;
+    const dots = DATA[m.line].map(([stop])=>{
+      const active = stop === m.stop;
+      return `<span class="stop-dot ${active?'active':''}" style="${active?`background:${LINE_COLORS[m.line]}`:''}"></span>`;
+    }).join('<span class="stop-line"></span>');
+
+    return `
+    <div class="result-card">
+      <div class="result-head" style="background:${LINE_COLORS[m.line]}">
+        <div class="line-tag">สาย ${m.line}</div>
+        <div>
+          <div class="rname">${m.name}</div>
+          <div class="rcode">รหัสสาขา ${m.code}</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="meta-row">
+          <div class="meta">ลำดับ Stop<b>${m.stop} / ${total}</b></div>
+          <div class="meta">สายรถ<b>สาย ${m.line}</b></div>
+        </div>
+        <div class="stop-strip">${dots}</div>
+        <div style="margin-top:14px;">
+          <button class="go" style="background:${LINE_COLORS[m.line]};border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;" onclick="showLine(${m.line})">ดูทั้งสาย ${m.line}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function doSearch(){
+  const q = document.getElementById('searchInput').value.trim();
+  if(!q){ renderResult([], ''); return; }
+  const qLower = q.toLowerCase();
+  let matches = FLAT.filter(m => m.code === q);
+  if(matches.length === 0){
+    matches = FLAT.filter(m => m.code.includes(q) || m.name.toLowerCase().includes(qLower));
+  }
+  renderResult(matches, q);
+}
+
+document.getElementById('searchInput').addEventListener('input', doSearch);
+document.getElementById('searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+
+renderLinesGrid();
+
+if(window.self !== window.top){
+  // running inside an embedded preview (e.g. app viewer) — mic permission is commonly blocked here
+  const notice = document.createElement('div');
+  notice.style.cssText = 'margin-top:10px;font-size:12.5px;color:#a35b00;background:#fff3e0;border:1px solid #f0c987;border-radius:8px;padding:8px 12px;';
+  notice.textContent = 'หมายเหตุ: ถ้าปุ่มไมค์ไม่ทำงานในหน้าพรีวิวนี้ ให้ดาวน์โหลดไฟล์แล้วเปิดด้วย Chrome/Edge โดยตรง (การพิมพ์ค้นหาใช้ได้ปกติทุกกรณี)';
+  document.querySelector('.search-hint').insertAdjacentElement('afterend', notice);
+}
+
+/* ---------- voice search ---------- */
+const THAI_DIGIT_WORDS = {
+  'ศูนย์':'0','หนึ่ง':'1','เอ็ด':'1','สอง':'2','สาม':'3','สี่':'4',
+  'ห้า':'5','หก':'6','เจ็ด':'7','แปด':'8','เก้า':'9'
+};
+
+// Turns spoken digit words (e.g. "ศูนย์ ห้า สอง เก้า เก้า") into "05299".
+// Leaves anything else (branch names) untouched.
+function normalizeSpokenText(raw){
+  let text = raw.trim();
+  const tokens = text.split(/\s+/);
+  const allDigitWords = tokens.length > 1 && tokens.every(t => THAI_DIGIT_WORDS[t] !== undefined);
+  if(allDigitWords){
+    return tokens.map(t => THAI_DIGIT_WORDS[t]).join('');
+  }
+  // also collapse a mixed string of digit-words with no spaces recognized as one token, best effort:
+  let collapsed = text;
+  Object.keys(THAI_DIGIT_WORDS).forEach(word=>{
+    collapsed = collapsed.split(word).join(THAI_DIGIT_WORDS[word]);
+  });
+  const digitsOnly = collapsed.replace(/[^0-9]/g,'');
+  if(digitsOnly.length >= 4 && digitsOnly.length === collapsed.replace(/\s/g,'').length){
+    return digitsOnly;
+  }
+  return text;
+}
+
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micBtn = document.getElementById('micBtn');
+const voiceStatus = document.getElementById('voiceStatus');
+const searchHint = document.getElementById('searchHint');
+let recognizer = null;
+let listening = false;
+
+function showVoiceMessage(msg, isError){
+  voiceStatus.textContent = msg;
+  voiceStatus.style.color = isError ? '#d64545' : 'var(--ink-soft)';
+  voiceStatus.classList.add('show');
+  searchHint.style.display = 'none';
+}
+
+const isSecure = window.isSecureContext; // https, localhost — file:// and http:// are NOT secure
+const isEmbedded = window.self !== window.top; // running inside an iframe (e.g. app preview)
+
+if(!SpeechRecognitionCtor){
+  micBtn.style.display = 'none';
+} else if(!isSecure){
+  // file:// or plain http:// — browsers refuse mic access here
+  micBtn.addEventListener('click', ()=>{
+    showVoiceMessage('⚠ เบราว์เซอร์บล็อกไมค์เพราะเปิดไฟล์แบบ file:// ต้องเปิดผ่าน https หรือ localhost เท่านั้น', true);
+  });
+} else {
+  recognizer = new SpeechRecognitionCtor();
+  recognizer.lang = 'th-TH';
+  recognizer.interimResults = false;
+  recognizer.maxAlternatives = 1;
+  recognizer.continuous = false;
+
+  recognizer.onstart = () => {
+    listening = true;
+    micBtn.classList.add('listening');
+    showVoiceMessage('🎙 กำลังฟัง... พูดรหัสสาขาหรือชื่อสาขา', false);
+  };
+
+  recognizer.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    const normalized = normalizeSpokenText(transcript);
+    const input = document.getElementById('searchInput');
+    input.value = normalized;
+    doSearch();
+    showVoiceMessage(`🎙 ได้ยิน: "${transcript}"`, false);
+  };
+
+  recognizer.onerror = (event) => {
+    let msg = '⚠ ไม่ได้ยินเสียง ลองใหม่อีกครั้ง';
+    if(event.error === 'not-allowed' || event.error === 'permission-denied'){
+      msg = isEmbedded
+        ? '⚠ หน้าต่างพรีวิวนี้ไม่ได้รับอนุญาตให้ใช้ไมค์ — กรุณากด "เปิดในแท็บใหม่/ดาวน์โหลด" แล้วเปิดไฟล์ในเบราว์เซอร์โดยตรง'
+        : '⚠ กรุณาอนุญาตให้เว็บนี้ใช้ไมโครโฟนในตั้งค่าเบราว์เซอร์';
+    } else if(event.error === 'no-speech'){
+      msg = '⚠ ไม่ได้ยินเสียงพูด ลองพูดใหม่อีกครั้ง';
+    } else if(event.error === 'audio-capture'){
+      msg = '⚠ ไม่พบไมโครโฟนในอุปกรณ์นี้';
+    } else if(event.error === 'network'){
+      msg = '⚠ ต้องต่ออินเทอร์เน็ตเพื่อใช้การแปลงเสียงเป็นข้อความ';
+    }
+    showVoiceMessage(msg, true);
+  };
+
+  recognizer.onend = () => {
+    listening = false;
+    micBtn.classList.remove('listening');
+    setTimeout(()=>{
+      voiceStatus.classList.remove('show');
+      searchHint.style.display = 'block';
+    }, 3000);
+  };
+}
+
+function toggleVoice(){
+  if(!recognizer){
+    if(isSecure) return; // handled by dedicated listener above for insecure context
+    return;
+  }
+  if(listening){
+    recognizer.stop();
+    return;
+  }
+  document.getElementById('searchInput').value = '';
+  try{
+    recognizer.start();
+  }catch(err){
+    showVoiceMessage('⚠ เริ่มไมค์ไม่ได้: ' + err.message, true);
+  }
+}
+</script>
+</body>
+</html>
