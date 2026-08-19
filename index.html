@@ -112,39 +112,7 @@
     text-transform:uppercase;
     cursor:pointer;
   }
-  .search-box .mic{
-    background:transparent;
-    border:none;
-    border-left:2px solid var(--ink);
-    padding:0 16px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:var(--ink);
-    flex:0 0 auto;
-    transition:background .15s ease, color .15s ease;
-  }
-  .search-box .mic svg{width:20px;height:20px;}
-  .search-box .mic.listening{
-    background:#d64545;
-    color:#fff;
-    animation:pulse 1.1s ease-in-out infinite;
-  }
-  @keyframes pulse{
-    0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.45);}
-    50%{box-shadow:0 0 0 8px rgba(214,69,69,0);}
-  }
-  .search-box .go{border-radius:0;}
-  .search-box .mic:last-child{border-radius:0 7px 7px 0;}
-  .voice-status{
-    font-size:12.5px;
-    color:#d64545;
-    margin-top:8px;
-    font-weight:600;
-    display:none;
-  }
-  .voice-status.show{display:block;}
+  .search-box .go{border-radius:0 7px 7px 0;}
   .search-hint{
     font-size:12.5px;
     color:var(--ink-soft);
@@ -352,9 +320,439 @@
     display:flex;justify-content:space-between;
   }
 
+  /* tabs */
+  .tab-bar{
+    display:flex;
+    gap:4px;
+    margin-top:22px;
+    border-bottom:2px solid var(--ink);
+  }
+  .tab-btn{
+    padding:10px 4px;
+    margin-right:20px;
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:17px;
+    letter-spacing:.01em;
+    color:var(--ink-soft);
+    border-bottom:3px solid transparent;
+    margin-bottom:-2px;
+  }
+  .tab-btn.active{color:var(--ink); border-bottom-color:var(--ink);}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* route planner */
+  .panel{
+    background:var(--paper-raised);
+    border:1px solid var(--line-border);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-top:18px;
+  }
+  .panel h3{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    margin:0 0 4px;
+  }
+  .panel .desc{font-size:13px;color:var(--ink-soft);margin-bottom:12px;}
+
+  textarea#bulkInput{
+    width:100%;
+    min-height:110px;
+    border:1.5px solid var(--line-border);
+    border-radius:8px;
+    padding:10px 12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    resize:vertical;
+    outline:none;
+    background:#fafaf8;
+  }
+  textarea#bulkInput:focus{border-color:var(--ink);}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .btn{
+    border:none;
+    border-radius:7px;
+    padding:9px 15px;
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.02em;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink);}
+  .btn-danger{background:transparent;color:#b3261e;border:1.5px solid #e3b3ad;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .manual-row{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+  .manual-row input{
+    border:1.5px solid var(--line-border);
+    border-radius:7px;
+    padding:9px 10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    outline:none;
+  }
+  .manual-row input:focus{border-color:var(--ink);}
+  .manual-row input.f-order{flex:1 1 90px;}
+  .manual-row input.f-lat{flex:1 1 100px;}
+  .manual-row input.f-lng{flex:1 1 100px;}
+
+  .stops-table-wrap{max-height:260px;overflow-y:auto;margin-top:10px;border-radius:8px;}
+  .stops-table-wrap table{font-size:13px;}
+  .stops-table-wrap thead th{position:sticky;top:0;background:var(--paper-raised);}
+  .del-btn{
+    background:transparent;border:none;color:#b3261e;
+    cursor:pointer;font-size:15px;line-height:1;padding:4px;
+  }
+
+  .start-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+    font-size:13px;
+  }
+  .start-row select{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    padding:8px 10px;
+    border:1.5px solid var(--line-border);
+    border-radius:7px;
+    outline:none;
+    max-width:100%;
+  }
+
+  .route-summary{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    margin:16px 0 4px;
+  }
+  .route-summary .m{font-size:13px;color:var(--ink-soft);}
+  .route-summary .m b{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:20px;
+    color:var(--ink);
+  }
+
+  .route-list{list-style:none;margin:14px 0 0;padding:0;}
+  .route-list li{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 4px;
+    border-bottom:1px solid #ececea;
+    font-size:14px;
+  }
+  .route-list li:last-child{border-bottom:none;}
+  .route-seq{
+    flex:0 0 auto;
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    font-weight:700;
+  }
+  .route-list .r-main{flex:1;min-width:0;}
+  .route-list .r-order{font-family:'JetBrains Mono',monospace;font-weight:700;}
+  .route-list .r-branch{font-size:12px;color:var(--ink-soft);}
+  .route-list .r-dist{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+
+  #routeSvgWrap{
+    margin-top:16px;
+    border:1px solid var(--line-border);
+    border-radius:10px;
+    overflow:hidden;
+    background:#fafaf8;
+  }
+
+  .route-empty{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:20px;
+  }
+
   @media (max-width:480px){
     h1{font-size:36px;}
     .search-box input{font-size:18px;padding:14px 10px;}
+    .tab-btn{font-size:15px;margin-right:14px;}
+  }
+
+  /* save-order modal */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(28,36,48,.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:18px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-card{
+    background:var(--paper-raised);
+    border-radius:14px;
+    width:100%;
+    max-width:380px;
+    padding:22px 22px 20px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25);
+    animation:rise .2s ease;
+  }
+  .modal-card h3{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:22px;
+    margin:0 0 2px;
+  }
+  .modal-branch{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--line-border);
+  }
+  .modal-branch b{color:var(--ink);}
+  .modal-field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .modal-field input[type=text]{
+    width:100%;
+    border:1.5px solid var(--line-border);
+    border-radius:8px;
+    padding:11px 12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:.05em;
+    outline:none;
+  }
+  .modal-field input[type=text]:focus{border-color:var(--ink);}
+  .modal-field-err{
+    font-size:12px;
+    color:#b3261e;
+    margin-top:5px;
+    display:none;
+  }
+  .modal-field-err.show{display:block;}
+  .round-options{
+    display:flex;
+    gap:8px;
+    margin-top:6px;
+  }
+  .round-opt{flex:1;}
+  .round-opt input{display:none;}
+  .round-opt label{
+    display:block;
+    text-align:center;
+    border:1.5px solid var(--line-border);
+    border-radius:8px;
+    padding:10px 6px;
+    font-size:13px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    transition:background .12s ease, border-color .12s ease, color .12s ease;
+  }
+  .round-opt input:checked + label{
+    border-color:#1a56db;
+    background:#1a56db;
+    color:#fff;
+    font-weight:700;
+    box-shadow:0 0 0 3px rgba(26,86,219,.18);
+  }
+  .modal-actions{
+    display:flex;
+    gap:8px;
+    margin-top:20px;
+  }
+  .modal-actions .btn{flex:1;}
+  .btn-confirm{
+    background:#0f5132;
+    color:#fff;
+  }
+  .btn-confirm:hover{background:#0c4027;}
+
+  /* toast */
+  .toast{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:12px 20px;
+    border-radius:999px;
+    font-size:13.5px;
+    font-weight:600;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:200;
+    white-space:nowrap;
+    max-width:90vw;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* orders tab */
+  .order-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:10px;
+    margin-top:14px;
+  }
+  .order-summary-card{
+    border-radius:10px;
+    padding:12px 14px;
+    color:#fff;
+  }
+  .order-summary-card .num{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:22px;
+    display:block;
+  }
+  .order-summary-card .cnt{
+    font-family:'JetBrains Mono',monospace;
+    font-size:20px;
+    font-weight:700;
+    display:block;
+    margin-top:2px;
+  }
+  .order-summary-card .rounds{
+    font-size:11px;
+    opacity:.85;
+    margin-top:2px;
+    display:block;
+  }
+  .order-toolbar{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-top:16px;
+  }
+  .order-toolbar select, .order-toolbar input{
+    border:1.5px solid var(--line-border);
+    border-radius:7px;
+    padding:8px 10px;
+    font-size:13px;
+    outline:none;
+    font-family:'Inter',sans-serif;
+  }
+  .order-toolbar input{flex:1 1 160px;}
+  .order-line-group{
+    margin-top:18px;
+    background:var(--paper-raised);
+    border:1px solid var(--line-border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .order-line-head{
+    padding:12px 16px;
+    color:#fff;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .order-line-head .t{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:18px;
+  }
+  .order-line-head .actions{display:flex;gap:6px;}
+  .order-line-head button{
+    background:rgba(255,255,255,.22);
+    border:none;
+    color:#fff;
+    border-radius:6px;
+    padding:5px 9px;
+    font-size:12px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .order-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 16px;
+    border-bottom:1px solid #ececea;
+    font-size:13.5px;
+  }
+  .order-row:last-child{border-bottom:none;}
+  .order-row .o-stop{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    width:22px;
+    flex:0 0 auto;
+  }
+  .order-row .o-main{flex:1;min-width:0;}
+  .order-row .o-name{font-weight:600;}
+  .order-row .o-order{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .round-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:999px;
+    background:#eef0ec;
+    color:var(--ink-soft);
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+  .round-badge.r1{background:#fff3e0;color:#a35b00;}
+  .round-badge.r2{background:#e7edfb;color:#2e4f9c;}
+  .order-empty{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:30px 16px;
+  }
+  .expiry-note{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:14px;
+  }
+
+  @media print{
+    .tab-bar, .search-box, .search-hint, .order-toolbar,
+    #linePanel .line-panel-head button, .order-line-head button, footer,
+    #tabBtnSearch, #tabBtnRoute, #linesGrid, .section-label { display:none !important; }
   }
 </style>
 </head>
@@ -366,31 +764,137 @@
     <div class="sub">พิมพ์รหัสสาขา 5 หลัก หรือชื่อสาขา เพื่อดูว่าอยู่สายรถคันไหน พร้อมลำดับ Stop และรายชื่อสาขาทั้งสายสำหรับจัดสินค้า</div>
   </header>
 
-  <div class="search-box">
-    <input id="searchInput" type="text" inputmode="numeric" placeholder="เช่น 05299 หรือ นนทรี" autocomplete="off">
-    <button class="go" onclick="doSearch()">ค้นหา</button>
-    <button class="mic" id="micBtn" onclick="toggleVoice()" title="ค้นหาด้วยเสียง" aria-label="ค้นหาด้วยเสียง">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabBtnSearch" onclick="switchTab('search')">ค้นหาสาขา</button>
+    <button class="tab-btn" id="tabBtnOrders" onclick="switchTab('orders')">ออเดอร์</button>
+    <button class="tab-btn" id="tabBtnRoute" onclick="switchTab('route')">ดูเส้นทางการจัดส่ง</button>
   </div>
-  <div class="search-hint" id="searchHint">พิมพ์แล้วผลลัพธ์จะขึ้นทันที หรือกดไมค์เพื่อพูดรหัสสาขา</div>
-  <div class="voice-status" id="voiceStatus">🎙 กำลังฟัง... พูดรหัสสาขาหรือชื่อสาขา</div>
 
-  <div id="result"></div>
+  <section id="viewSearch" class="view active">
+    <div class="search-box">
+      <input id="searchInput" type="text" inputmode="numeric" placeholder="เช่น 05299 หรือ นนทรี" autocomplete="off">
+      <button class="go" onclick="doSearch()">ค้นหา</button>
+    </div>
+    <div class="search-hint" id="searchHint">พิมพ์แล้วผลลัพธ์จะขึ้นทันที</div>
 
-  <div class="section-label">ดูทั้งสาย (7 สาย)</div>
-  <div class="lines-grid" id="linesGrid"></div>
+    <div id="result"></div>
 
-  <div id="linePanel"></div>
+    <div class="section-label">ดูทั้งสาย (7 สาย)</div>
+    <div class="lines-grid" id="linesGrid"></div>
+
+    <div id="linePanel"></div>
+  </section>
+
+  <section id="viewRoute" class="view">
+    <div class="panel">
+      <h3>1 · โหลดเลขออเดอร์ + พิกัด</h3>
+      <div class="desc">วางข้อมูลทีละบรรทัด รูปแบบ <b>เลขออเดอร์, ละติจูด, ลองจิจูด</b> (คั่นด้วยจุลภาค แท็บ หรือช่องว่างก็ได้ — วางจาก Excel ได้เลย)</div>
+      <textarea id="bulkInput" placeholder="ตัวอย่าง:&#10;OD-1001, 13.6890, 100.5420&#10;OD-1002, 13.6935, 100.5401&#10;OD-1003, 13.6870, 100.5468"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addBulkStops()">เพิ่มรายการ</button>
+        <button class="btn btn-ghost" onclick="loadSampleStops()">โหลดตัวอย่าง</button>
+        <button class="btn btn-danger" onclick="clearStops()">ล้างทั้งหมด</button>
+      </div>
+
+      <div class="manual-row">
+        <input class="f-order" id="manOrder" type="text" placeholder="เลขออเดอร์/รหัส">
+        <input class="f-lat" id="manLat" type="text" inputmode="decimal" placeholder="ละติจูด">
+        <input class="f-lng" id="manLng" type="text" inputmode="decimal" placeholder="ลองจิจูด">
+        <button class="btn btn-ghost" onclick="addManualStop()">+ เพิ่มทีละจุด</button>
+      </div>
+
+      <div class="stops-table-wrap" id="stopsTableWrap"></div>
+    </div>
+
+    <div class="panel" id="gmapPanel">
+      <h3>2 · เชื่อมต่อ Google Maps</h3>
+      <div class="desc">
+        ใช้ Directions API เพื่อจัดลำดับเส้นทางด้วย<b>ระยะทางถนนจริง</b> และแสดงแผนที่ประกอบ ต้องมีกุญแจ API ของ Google Maps ที่เปิดใช้งาน <b>Directions API</b> และ <b>Maps JavaScript API</b> พร้อมตั้งค่า Billing แล้ว
+        (<a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">สร้างกุญแจที่ Google Cloud Console</a>) กุญแจจะถูกเก็บไว้ในหน่วยความจำของเบราว์เซอร์ชั่วคราวเท่านั้น ไม่ถูกบันทึกถาวร ต้องกรอกใหม่ทุกครั้งที่เปิดหน้านี้
+      </div>
+      <div class="manual-row">
+        <input id="gmapKeyInput" type="password" placeholder="วางกุญแจ Google Maps API ที่นี่" style="flex:1 1 260px;">
+        <button class="btn btn-primary" id="gmapConnectBtn" onclick="connectGoogleMaps()">เชื่อมต่อ</button>
+      </div>
+      <div class="desc" id="gmapStatus" style="margin-top:8px;">ยังไม่ได้เชื่อมต่อ — การค้นหาสาขาและจัดเส้นทางแบบประมาณการยังใช้งานได้ตามปกติโดยไม่ต้องมีกุญแจนี้</div>
+    </div>
+
+    <div class="panel" id="optimizePanel" style="display:none;">
+      <h3>3 · จัดเส้นทางที่ดีที่สุด</h3>
+      <div class="desc">เลือกจุดเริ่มต้นและจุดสิ้นสุด ระบบจะจัดลำดับจุดที่เหลือให้วิ่งได้สั้นที่สุด</div>
+      <div class="start-row">
+        <span>เริ่มต้น:</span>
+        <select id="startSelect" onchange="syncEndSelect()"></select>
+        <span>สิ้นสุด:</span>
+        <select id="endSelect"></select>
+        <label style="display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" id="roundTrip" checked onchange="syncEndSelect()"> วนกลับจุดเริ่มต้น
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="gmapOptimizeBtn" onclick="optimizeRouteGoogle()" disabled>🗺️ จัดเส้นทางด้วย Google Maps (ถนนจริง)</button>
+        <button class="btn btn-ghost" onclick="optimizeRouteLocal()">⚡ ประมาณการเร็ว (เส้นตรง ไม่ใช้ Google)</button>
+      </div>
+      <div id="googleMap" style="display:none;width:100%;height:340px;border-radius:10px;margin-top:14px;border:1px solid var(--line-border);"></div>
+      <div id="routeResult"></div>
+    </div>
+  </section>
+
+  <section id="viewOrders" class="view">
+    <div class="sub" style="margin-top:16px;">รายการออเดอร์ที่บันทึกไว้จากหน้าค้นหาสาขา แบ่งตามสายส่งและรอบส่ง</div>
+
+    <div class="order-summary-grid" id="orderSummaryGrid"></div>
+
+    <div class="order-toolbar">
+      <select id="orderRoundFilter" onchange="renderOrdersTab()">
+        <option value="all">ทุกรอบส่ง</option>
+        <option value="1">รอบ 1 (13-16 น.)</option>
+        <option value="2">รอบ 2 (19-22 น.)</option>
+      </select>
+      <input type="text" id="orderSearchFilter" placeholder="ค้นหาเลขออเดอร์หรือชื่อสาขา..." oninput="renderOrdersTab()">
+      <button class="btn btn-danger" onclick="clearAllOrders()">ล้างทั้งหมด</button>
+    </div>
+
+    <div id="orderLineGroups"></div>
+    <div class="expiry-note">* ข้อมูลบันทึกไว้ในเครื่องนี้ (แคชเบราว์เซอร์) และจะหายไปอัตโนมัติหลังผ่านไป 24 ชั่วโมง</div>
+  </section>
 
   <footer>
     <span>167 สาขา · 7 สาย</span>
     <span>ค้นหาแบบออฟไลน์ในเครื่อง</span>
   </footer>
 </div>
+
+<div class="modal-overlay" id="saveModal">
+  <div class="modal-card">
+    <h3>บันทึกลงสายส่ง</h3>
+    <div class="modal-branch" id="modalBranchInfo"></div>
+    <div class="modal-field">
+      <label for="modalOrderNo">เลขออเดอร์ (5 หลัก)</label>
+      <input type="text" id="modalOrderNo" inputmode="numeric" maxlength="5" placeholder="เช่น 10234" autocomplete="off">
+      <div class="modal-field-err" id="modalOrderErr">กรุณากรอกเลขออเดอร์ 5 หลัก</div>
+    </div>
+    <div class="modal-field" style="margin-top:14px;">
+      <label>รอบส่ง</label>
+      <div class="round-options">
+        <div class="round-opt">
+          <input type="radio" name="modalRound" id="modalRound1" value="1">
+          <label for="modalRound1">รอบ 1<br><span style="font-size:11px;opacity:.8;">13-16 น.</span></label>
+        </div>
+        <div class="round-opt">
+          <input type="radio" name="modalRound" id="modalRound2" value="2">
+          <label for="modalRound2">รอบ 2<br><span style="font-size:11px;opacity:.8;">19-22 น.</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeSaveModal()">ยกเลิก</button>
+      <button class="btn btn-confirm" onclick="confirmSaveOrder()">ตกลง</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 const LINE_COLORS = {1:'var(--l1)',2:'var(--l2)',3:'var(--l3)',4:'var(--l4)',5:'var(--l5)',6:'var(--l6)',7:'var(--l7)'};
@@ -537,8 +1041,9 @@ function renderResult(matches, query){
           <div class="meta">สายรถ<b>สาย ${m.line}</b></div>
         </div>
         <div class="stop-strip">${dots}</div>
-        <div style="margin-top:14px;">
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="go" style="background:${LINE_COLORS[m.line]};border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;" onclick="showLine(${m.line})">ดูทั้งสาย ${m.line}</button>
+          <button class="go" style="background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;" onclick="openSaveModal('${escapeAttr(m.code)}','${escapeAttr(m.name)}',${m.line},${m.stop})">💾 บันทึกลงสายส่ง</button>
         </div>
       </div>
     </div>`;
@@ -547,6 +1052,10 @@ function renderResult(matches, query){
 
 function escapeHtml(s){
   return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function escapeAttr(s){
+  return String(s).replace(/[\\'"]/g, c=>'\\'+c);
 }
 
 function doSearch(){
@@ -565,129 +1074,698 @@ document.getElementById('searchInput').addEventListener('keydown', e=>{ if(e.key
 
 renderLinesGrid();
 
-if(window.self !== window.top){
-  // running inside an embedded preview (e.g. app viewer) — mic permission is commonly blocked here
-  const notice = document.createElement('div');
-  notice.style.cssText = 'margin-top:10px;font-size:12.5px;color:#a35b00;background:#fff3e0;border:1px solid #f0c987;border-radius:8px;padding:8px 12px;';
-  notice.textContent = 'หมายเหตุ: ถ้าปุ่มไมค์ไม่ทำงานในหน้าพรีวิวนี้ ให้ดาวน์โหลดไฟล์แล้วเปิดด้วย Chrome/Edge โดยตรง (การพิมพ์ค้นหาใช้ได้ปกติทุกกรณี)';
-  document.querySelector('.search-hint').insertAdjacentElement('afterend', notice);
+/* ---------- tabs ---------- */
+function switchTab(tab){
+  document.getElementById('viewSearch').classList.toggle('active', tab==='search');
+  document.getElementById('viewRoute').classList.toggle('active', tab==='route');
+  document.getElementById('viewOrders').classList.toggle('active', tab==='orders');
+  document.getElementById('tabBtnSearch').classList.toggle('active', tab==='search');
+  document.getElementById('tabBtnRoute').classList.toggle('active', tab==='route');
+  document.getElementById('tabBtnOrders').classList.toggle('active', tab==='orders');
+  if(tab === 'orders') renderOrdersTab();
 }
 
-/* ---------- voice search ---------- */
-const THAI_DIGIT_WORDS = {
-  'ศูนย์':'0','หนึ่ง':'1','เอ็ด':'1','สอง':'2','สาม':'3','สี่':'4',
-  'ห้า':'5','หก':'6','เจ็ด':'7','แปด':'8','เก้า':'9'
+/* ---------- route planner: state ---------- */
+let routeStops = []; // {id, orderNo, lat, lng}
+let stopIdCounter = 1;
+
+function lookupBranchName(orderNo){
+  const clean = String(orderNo).trim();
+  const hit = FLAT.find(m => m.code === clean);
+  return hit ? hit.name : null;
+}
+
+function parseCoordLine(line){
+  // accepts comma / tab / pipe / multiple-space separated: order, lat, lng
+  const parts = line.split(/[,\t|]+|\s{2,}/).map(s=>s.trim()).filter(s=>s.length);
+  let cols = parts;
+  if(cols.length < 3){
+    // fallback: single spaces
+    cols = line.trim().split(/\s+/);
+  }
+  if(cols.length < 3) return null;
+  const lat = parseFloat(cols[cols.length-2].replace(',', '.'));
+  const lng = parseFloat(cols[cols.length-1].replace(',', '.'));
+  const orderNo = cols.slice(0, cols.length-2).join(' ');
+  if(!orderNo || isNaN(lat) || isNaN(lng)) return null;
+  if(lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return {orderNo, lat, lng};
+}
+
+function addBulkStops(){
+  const raw = document.getElementById('bulkInput').value;
+  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length);
+  let added = 0, skipped = 0;
+  lines.forEach(line=>{
+    const parsed = parseCoordLine(line);
+    if(parsed){
+      routeStops.push({id: stopIdCounter++, ...parsed});
+      added++;
+    } else {
+      skipped++;
+    }
+  });
+  document.getElementById('bulkInput').value = '';
+  renderStopsTable();
+  if(skipped > 0){
+    alert(`เพิ่มสำเร็จ ${added} รายการ, ข้าม ${skipped} บรรทัดที่อ่านไม่ได้ (ตรวจสอบรูปแบบ: เลขออเดอร์, ละติจูด, ลองจิจูด)`);
+  }
+}
+
+function addManualStop(){
+  const orderNo = document.getElementById('manOrder').value.trim();
+  const lat = parseFloat(document.getElementById('manLat').value);
+  const lng = parseFloat(document.getElementById('manLng').value);
+  if(!orderNo || isNaN(lat) || isNaN(lng)){
+    alert('กรุณากรอกเลขออเดอร์ ละติจูด และลองจิจูดให้ครบ');
+    return;
+  }
+  routeStops.push({id: stopIdCounter++, orderNo, lat, lng});
+  document.getElementById('manOrder').value = '';
+  document.getElementById('manLat').value = '';
+  document.getElementById('manLng').value = '';
+  renderStopsTable();
+}
+
+function removeStop(id){
+  routeStops = routeStops.filter(s => s.id !== id);
+  renderStopsTable();
+}
+
+function clearStops(){
+  if(routeStops.length && !confirm('ล้างรายการทั้งหมดหรือไม่?')) return;
+  routeStops = [];
+  document.getElementById('routeResult').innerHTML = '';
+  renderStopsTable();
+}
+
+function loadSampleStops(){
+  const sample = [
+    ["OD-1001",13.6890,100.5420],["OD-1002",13.6935,100.5401],["OD-1003",13.6870,100.5468],
+    ["OD-1004",13.6825,100.5390],["OD-1005",13.6960,100.5455],["OD-1006",13.6802,100.5445],
+    ["OD-1007",13.6910,100.5480]
+  ];
+  sample.forEach(([orderNo,lat,lng])=> routeStops.push({id: stopIdCounter++, orderNo, lat, lng}));
+  renderStopsTable();
+}
+
+function renderStopsTable(){
+  const wrap = document.getElementById('stopsTableWrap');
+  const optPanel = document.getElementById('optimizePanel');
+
+  if(routeStops.length === 0){
+    wrap.innerHTML = '';
+    optPanel.style.display = 'none';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>เลขออเดอร์</th><th>ละติจูด</th><th>ลองจิจูด</th><th></th></tr></thead>
+      <tbody>
+        ${routeStops.map(s=>`
+          <tr>
+            <td class="code">${escapeHtml(s.orderNo)}</td>
+            <td>${s.lat.toFixed(5)}</td>
+            <td>${s.lng.toFixed(5)}</td>
+            <td><button class="del-btn" onclick="removeStop(${s.id})" title="ลบ">✕</button></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+
+  optPanel.style.display = routeStops.length >= 2 ? 'block' : 'none';
+  const gbtn = document.getElementById('gmapOptimizeBtn');
+  if(gbtn) gbtn.disabled = !(googleMapsLoaded && routeStops.length >= 2);
+
+  const startSelect = document.getElementById('startSelect');
+  const endSelect = document.getElementById('endSelect');
+  const prevStart = startSelect.value;
+  const prevEnd = endSelect.value;
+  const optionsHtml = routeStops.map(s => `<option value="${s.id}">${escapeHtml(s.orderNo)}</option>`).join('');
+  startSelect.innerHTML = optionsHtml;
+  endSelect.innerHTML = optionsHtml;
+  if(routeStops.some(s => String(s.id) === prevStart)) startSelect.value = prevStart;
+  if(routeStops.some(s => String(s.id) === prevEnd)) endSelect.value = prevEnd;
+  syncEndSelect();
+}
+
+function syncEndSelect(){
+  const roundTrip = document.getElementById('roundTrip').checked;
+  const endSelect = document.getElementById('endSelect');
+  const startSelect = document.getElementById('startSelect');
+  endSelect.disabled = roundTrip;
+  if(roundTrip) endSelect.value = startSelect.value;
+}
+
+/* ---------- route optimization: nearest-neighbor + 2-opt on haversine distance ---------- */
+function haversine(lat1, lng1, lat2, lng2){
+  const R = 6371; // km
+  const dLat = (lat2-lat1) * Math.PI/180;
+  const dLng = (lng2-lng1) * Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function buildDistMatrix(stops){
+  const n = stops.length;
+  const m = Array.from({length:n}, ()=> new Array(n).fill(0));
+  for(let i=0;i<n;i++){
+    for(let j=i+1;j<n;j++){
+      const d = haversine(stops[i].lat, stops[i].lng, stops[j].lat, stops[j].lng);
+      m[i][j] = d; m[j][i] = d;
+    }
+  }
+  return m;
+}
+
+function nearestNeighborOrder(dist, startIdx, n){
+  const visited = new Array(n).fill(false);
+  const order = [startIdx];
+  visited[startIdx] = true;
+  let current = startIdx;
+  for(let step=1; step<n; step++){
+    let best = -1, bestD = Infinity;
+    for(let j=0;j<n;j++){
+      if(!visited[j] && dist[current][j] < bestD){ bestD = dist[current][j]; best = j; }
+    }
+    visited[best] = true;
+    order.push(best);
+    current = best;
+  }
+  return order;
+}
+
+function routeLength(order, dist, roundTrip){
+  let total = 0;
+  for(let i=0;i<order.length-1;i++) total += dist[order[i]][order[i+1]];
+  if(roundTrip) total += dist[order[order.length-1]][order[0]];
+  return total;
+}
+
+// 2-opt local search improvement, keeps order[0] fixed as start
+function twoOptImprove(order, dist, roundTrip){
+  const n = order.length;
+  let improved = true;
+  let guard = 0;
+  while(improved && guard < 200){
+    improved = false;
+    guard++;
+    for(let i=1;i<n-1;i++){
+      for(let k=i+1;k<n;k++){
+        const a = order[i-1], b = order[i], c = order[k], d = order[k+1] !== undefined ? order[k+1] : (roundTrip ? order[0] : null);
+        const before = dist[a][b] + (d!==null ? dist[c][d] : 0);
+        const after = dist[a][c] + (d!==null ? dist[b][d] : 0);
+        if(after < before - 1e-9){
+          // reverse segment order[i..k]
+          let lo = i, hi = k;
+          while(lo < hi){ const t = order[lo]; order[lo]=order[hi]; order[hi]=t; lo++; hi--; }
+          improved = true;
+        }
+      }
+    }
+  }
+  return order;
+}
+
+function optimizeRouteLocal(){
+  if(routeStops.length < 2) return;
+  const startId = Number(document.getElementById('startSelect').value);
+  const startIdx = routeStops.findIndex(s => s.id === startId);
+  const roundTrip = document.getElementById('roundTrip').checked;
+
+  const dist = buildDistMatrix(routeStops);
+  let order = nearestNeighborOrder(dist, startIdx < 0 ? 0 : startIdx, routeStops.length);
+  order = twoOptImprove(order, dist, roundTrip);
+  const total = routeLength(order, dist, roundTrip);
+
+  document.getElementById('googleMap').style.display = 'none';
+  renderRouteResult(order, dist, total, roundTrip);
+}
+
+function renderRouteResult(order, dist, total, roundTrip){
+  const container = document.getElementById('routeResult');
+  const orderedStops = order.map(i => routeStops[i]);
+
+  const legDistances = [];
+  for(let i=0;i<order.length-1;i++) legDistances.push(dist[order[i]][order[i+1]]);
+  if(roundTrip) legDistances.push(dist[order[order.length-1]][order[0]]);
+
+  const listItems = orderedStops.map((s, idx)=>{
+    const branch = lookupBranchName(s.orderNo);
+    const legToNext = idx < legDistances.length ? `${legDistances[idx].toFixed(2)} กม. →` : (roundTrip ? '' : 'จุดสุดท้าย');
+    return `
+    <li>
+      <div class="route-seq">${idx+1}</div>
+      <div class="r-main">
+        <div class="r-order">${escapeHtml(s.orderNo)}</div>
+        ${branch ? `<div class="r-branch">${escapeHtml(branch)}</div>` : `<div class="r-branch">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</div>`}
+      </div>
+      <div class="r-dist">${legToNext}</div>
+    </li>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="route-summary">
+      <div class="m">จำนวนจุดส่ง<b>${orderedStops.length}</b></div>
+      <div class="m">ระยะทางรวม (เส้นตรง)<b>${total.toFixed(2)} กม.</b></div>
+      <div class="m">รูปแบบ<b>${roundTrip ? 'วนกลับจุดเริ่มต้น' : 'เที่ยวเดียว'}</b></div>
+    </div>
+    <ul class="route-list">${listItems}</ul>
+    <div id="routeSvgWrap"></div>
+    <div class="desc" style="margin-top:10px;">* ระยะทางคำนวณแบบเส้นตรง (haversine) ยังไม่รวมถนนจริง ใช้เป็นแนวทางจัดลำดับวิ่ง ไม่ใช่ระยะทางบนถนนจริง</div>
+  `;
+
+  renderRouteSVG(orderedStops, roundTrip);
+}
+
+function renderRouteSVG(stops, roundTrip){
+  const wrap = document.getElementById('routeSvgWrap');
+  if(!wrap || stops.length === 0) return;
+
+  const W = 640, H = 420, PAD = 36;
+  const lats = stops.map(s=>s.lat), lngs = stops.map(s=>s.lng);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const latSpan = (maxLat - minLat) || 0.001;
+  const lngSpan = (maxLng - minLng) || 0.001;
+
+  const toXY = (lat, lng) => {
+    const x = PAD + ((lng - minLng) / lngSpan) * (W - PAD*2);
+    const y = PAD + ((maxLat - lat) / latSpan) * (H - PAD*2); // invert lat so north is up
+    return [x, y];
+  };
+
+  const points = stops.map(s => toXY(s.lat, s.lng));
+  let pathD = `M ${points[0][0]} ${points[0][1]} ` + points.slice(1).map(p=>`L ${p[0]} ${p[1]}`).join(' ');
+  if(roundTrip) pathD += ` L ${points[0][0]} ${points[0][1]}`;
+
+  const markers = points.map((p, idx) => {
+    const isStart = idx === 0;
+    return `
+      <circle cx="${p[0]}" cy="${p[1]}" r="${isStart?9:7}" fill="${isStart?'#e4572e':'#1c2430'}" stroke="#fff" stroke-width="2"/>
+      <text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#fff" font-weight="700">${idx+1}</text>
+    `;
+  }).join('');
+
+  wrap.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+      <path d="${pathD}" fill="none" stroke="#2e6fab" stroke-width="2" stroke-dasharray="6 4"/>
+      ${markers}
+    </svg>`;
+}
+
+
+
+/* ---------- saved orders: persistence (localStorage, 24h TTL) ---------- */
+const ORDERS_STORAGE_KEY = 'route_finder_saved_orders_v1';
+const ORDERS_TTL_MS = 24 * 60 * 60 * 1000;
+let storageAvailable = true;
+let savedOrders = [];
+
+function loadSavedOrders(){
+  try{
+    const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    const now = Date.now();
+    const fresh = Array.isArray(parsed) ? parsed.filter(o => o && o.ts && (now - o.ts) < ORDERS_TTL_MS) : [];
+    if(fresh.length !== (parsed || []).length){
+      // some entries expired — write back the trimmed list
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(fresh));
+    }
+    return fresh;
+  }catch(err){
+    storageAvailable = false;
+    return [];
+  }
+}
+
+function persistSavedOrders(){
+  try{
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(savedOrders));
+  }catch(err){
+    storageAvailable = false;
+  }
+}
+
+savedOrders = loadSavedOrders();
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+/* ---------- save-order modal ---------- */
+let pendingBranch = null;
+
+function defaultRound(){
+  const now = new Date();
+  const mins = now.getHours()*60 + now.getMinutes();
+  if(mins <= 13*60) return 1;         // ยังไม่เกิน 13:00 -> รอบ 1
+  if(mins <= 19*60 + 5) return 2;     // ยังไม่เกิน 19:05 -> รอบ 2
+  return 1;                            // เลยรอบ 2 ของวันนี้แล้ว -> เตรียมรอบ 1 ของรอบถัดไป
+}
+
+function openSaveModal(code, name, line, stop){
+  pendingBranch = {code, name, line: Number(line), stop: Number(stop)};
+  document.getElementById('modalBranchInfo').innerHTML =
+    `<b>${escapeHtml(name)}</b><br>รหัส ${escapeHtml(code)} · สาย ${line}`;
+  document.getElementById('modalOrderNo').value = '';
+  document.getElementById('modalOrderErr').classList.remove('show');
+
+  const round = defaultRound();
+  document.getElementById('modalRound1').checked = (round === 1);
+  document.getElementById('modalRound2').checked = (round === 2);
+
+  document.getElementById('saveModal').classList.add('show');
+  setTimeout(()=> document.getElementById('modalOrderNo').focus(), 50);
+}
+
+function closeSaveModal(){
+  document.getElementById('saveModal').classList.remove('show');
+  pendingBranch = null;
+}
+
+function confirmSaveOrder(){
+  if(!pendingBranch) return;
+  const orderNo = document.getElementById('modalOrderNo').value.trim();
+  const errEl = document.getElementById('modalOrderErr');
+
+  if(!/^\d{5}$/.test(orderNo)){
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const round = document.getElementById('modalRound2').checked ? 2 : 1;
+
+  const dup = savedOrders.find(o => o.orderNo === orderNo);
+  if(dup){
+    const proceed = confirm(`เลขออเดอร์ ${orderNo} มีอยู่แล้ว (สาย ${dup.line} · ${dup.name})\nต้องการบันทึกซ้ำอีกรายการหรือไม่?`);
+    if(!proceed) return;
+  }
+
+  savedOrders.push({
+    id: 'o' + Date.now() + Math.random().toString(36).slice(2,7),
+    code: pendingBranch.code,
+    name: pendingBranch.name,
+    line: pendingBranch.line,
+    stop: pendingBranch.stop,
+    orderNo,
+    round,
+    ts: Date.now()
+  });
+  persistSavedOrders();
+  showToast(`บันทึกออเดอร์ ${orderNo} ลงสาย ${pendingBranch.line} แล้ว${storageAvailable ? '' : ' (ชั่วคราว — แคชใช้ไม่ได้ในหน้านี้)'}`);
+  closeSaveModal();
+
+  if(document.getElementById('viewOrders').classList.contains('active')) renderOrdersTab();
+}
+
+document.getElementById('modalOrderNo').addEventListener('keydown', e=>{ if(e.key==='Enter') confirmSaveOrder(); });
+document.getElementById('saveModal').addEventListener('click', e=>{ if(e.target.id === 'saveModal') closeSaveModal(); });
+
+function deleteOrder(id){
+  savedOrders = savedOrders.filter(o => o.id !== id);
+  persistSavedOrders();
+  renderOrdersTab();
+}
+
+function clearLineOrders(line){
+  if(!confirm(`ล้างออเดอร์ทั้งหมดในสาย ${line} หรือไม่?`)) return;
+  savedOrders = savedOrders.filter(o => o.line !== line);
+  persistSavedOrders();
+  renderOrdersTab();
+}
+
+function clearAllOrders(){
+  if(savedOrders.length === 0) return;
+  if(!confirm('ล้างออเดอร์ที่บันทึกไว้ทั้งหมดหรือไม่? (ไม่สามารถกู้คืนได้)')) return;
+  savedOrders = [];
+  persistSavedOrders();
+  renderOrdersTab();
+}
+
+function copyLineList(line){
+  const items = savedOrders.filter(o => o.line === line).sort((a,b)=> (a.stop||0)-(b.stop||0));
+  const lines = [`สาย ${line} — ${items.length} ออเดอร์`, ...items.map((o,i)=>
+    `${i+1}. ${o.name} — ออเดอร์ ${o.orderNo} (รอบ ${o.round})`)];
+  const text = lines.join('\n');
+  const finish = ok => showToast(ok ? `คัดลอกรายการสาย ${line} แล้ว` : 'คัดลอกไม่สำเร็จ ลองเลือกข้อความเองแทน');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>finish(true)).catch(()=>finish(false));
+  } else {
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      finish(true);
+    }catch(err){ finish(false); }
+  }
+}
+
+function renderOrdersTab(){
+  savedOrders = loadSavedOrders(); // re-check TTL each time the tab is viewed
+  const roundFilter = document.getElementById('orderRoundFilter').value;
+  const searchQ = document.getElementById('orderSearchFilter').value.trim().toLowerCase();
+
+  // summary grid — always reflects ALL saved orders regardless of filter
+  const summaryGrid = document.getElementById('orderSummaryGrid');
+  if(savedOrders.length === 0){
+    summaryGrid.innerHTML = '';
+  } else {
+    summaryGrid.innerHTML = Object.keys(DATA).map(line=>{
+      const lineNum = Number(line);
+      const inLine = savedOrders.filter(o => o.line === lineNum);
+      const r1 = inLine.filter(o => o.round === 1).length;
+      const r2 = inLine.filter(o => o.round === 2).length;
+      return `<div class="order-summary-card" style="background:${LINE_COLORS[line]}">
+        <span class="num">สาย ${line}</span>
+        <span class="cnt">${inLine.length} ออเดอร์</span>
+        <span class="rounds">รอบ1: ${r1} · รอบ2: ${r2}</span>
+      </div>`;
+    }).join('');
+  }
+
+  const groupsEl = document.getElementById('orderLineGroups');
+
+  let filtered = savedOrders;
+  if(roundFilter !== 'all') filtered = filtered.filter(o => String(o.round) === roundFilter);
+  if(searchQ) filtered = filtered.filter(o =>
+    o.orderNo.includes(searchQ) || o.name.toLowerCase().includes(searchQ) || o.code.includes(searchQ));
+
+  if(savedOrders.length === 0){
+    groupsEl.innerHTML = `<div class="order-empty">ยังไม่มีออเดอร์ที่บันทึกไว้<br>ไปที่แท็บ "ค้นหาสาขา" แล้วกด "บันทึกลงสายส่ง" เพื่อเพิ่มรายการ</div>`;
+    return;
+  }
+  if(filtered.length === 0){
+    groupsEl.innerHTML = `<div class="order-empty">ไม่พบรายการที่ตรงกับตัวกรอง</div>`;
+    return;
+  }
+
+  const byLine = {};
+  filtered.forEach(o=>{ (byLine[o.line] = byLine[o.line] || []).push(o); });
+
+  groupsEl.innerHTML = Object.keys(byLine)
+    .sort((a,b)=>a-b)
+    .map(line=>{
+      const items = byLine[line].sort((a,b)=> (a.stop||0)-(b.stop||0));
+      return `
+      <div class="order-line-group">
+        <div class="order-line-head" style="background:${LINE_COLORS[line]}">
+          <div class="t">สาย ${line} · ${items.length} ออเดอร์</div>
+          <div class="actions">
+            <button onclick="copyLineList(${line})">คัดลอก</button>
+            <button onclick="clearLineOrders(${line})">ล้างสายนี้</button>
+          </div>
+        </div>
+        ${items.map(o=>`
+          <div class="order-row">
+            <span class="o-stop">${o.stop || '-'}</span>
+            <div class="o-main">
+              <div class="o-name">${escapeHtml(o.name)}</div>
+              <div class="o-order">ออเดอร์ ${escapeHtml(o.orderNo)} · รหัส ${escapeHtml(o.code)}</div>
+            </div>
+            <span class="round-badge r${o.round}">รอบ ${o.round}</span>
+            <button class="del-btn" onclick="deleteOrder('${o.id}')" title="ลบ">✕</button>
+          </div>`).join('')}
+      </div>`;
+    }).join('');
+}
+
+/* ---------- Google Maps: connect + real-road optimization ---------- */
+let googleMapsLoaded = false;
+let gMap = null, gDirectionsService = null, gDirectionsRenderer = null;
+
+function setGmapStatus(msg, isError){
+  const el = document.getElementById('gmapStatus');
+  el.textContent = msg;
+  el.style.color = isError ? '#b3261e' : 'var(--ink-soft)';
+}
+
+// Google calls this automatically if the API key / auth is invalid.
+window.gm_authFailure = function(){
+  googleMapsLoaded = false;
+  document.getElementById('gmapOptimizeBtn').disabled = true;
+  setGmapStatus('⚠ กุญแจ API ไม่ถูกต้อง หรือยังไม่ได้เปิดใช้งาน Directions API / Maps JavaScript API / Billing กรุณาตรวจสอบใน Google Cloud Console', true);
 };
 
-// Turns spoken digit words (e.g. "ศูนย์ ห้า สอง เก้า เก้า") into "05299".
-// Leaves anything else (branch names) untouched.
-function normalizeSpokenText(raw){
-  let text = raw.trim();
-  const tokens = text.split(/\s+/);
-  const allDigitWords = tokens.length > 1 && tokens.every(t => THAI_DIGIT_WORDS[t] !== undefined);
-  if(allDigitWords){
-    return tokens.map(t => THAI_DIGIT_WORDS[t]).join('');
+function connectGoogleMaps(){
+  const key = document.getElementById('gmapKeyInput').value.trim();
+  if(!key){
+    setGmapStatus('⚠ กรุณากรอกกุญแจ API ก่อน', true);
+    return;
   }
-  // also collapse a mixed string of digit-words with no spaces recognized as one token, best effort:
-  let collapsed = text;
-  Object.keys(THAI_DIGIT_WORDS).forEach(word=>{
-    collapsed = collapsed.split(word).join(THAI_DIGIT_WORDS[word]);
-  });
-  const digitsOnly = collapsed.replace(/[^0-9]/g,'');
-  if(digitsOnly.length >= 4 && digitsOnly.length === collapsed.replace(/\s/g,'').length){
-    return digitsOnly;
+  if(googleMapsLoaded){
+    setGmapStatus('เชื่อมต่อแล้ว — พร้อมใช้งาน', false);
+    return;
   }
-  return text;
-}
 
-const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-const micBtn = document.getElementById('micBtn');
-const voiceStatus = document.getElementById('voiceStatus');
-const searchHint = document.getElementById('searchHint');
-let recognizer = null;
-let listening = false;
+  const existing = document.getElementById('gmapScriptTag');
+  if(existing) existing.remove();
 
-function showVoiceMessage(msg, isError){
-  voiceStatus.textContent = msg;
-  voiceStatus.style.color = isError ? '#d64545' : 'var(--ink-soft)';
-  voiceStatus.classList.add('show');
-  searchHint.style.display = 'none';
-}
+  setGmapStatus('⏳ กำลังเชื่อมต่อ Google Maps...', false);
+  document.getElementById('gmapConnectBtn').disabled = true;
 
-const isSecure = window.isSecureContext; // https, localhost — file:// and http:// are NOT secure
-const isEmbedded = window.self !== window.top; // running inside an iframe (e.g. app preview)
-
-if(!SpeechRecognitionCtor){
-  micBtn.style.display = 'none';
-} else if(!isSecure){
-  // file:// or plain http:// — browsers refuse mic access here
-  micBtn.addEventListener('click', ()=>{
-    showVoiceMessage('⚠ เบราว์เซอร์บล็อกไมค์เพราะเปิดไฟล์แบบ file:// ต้องเปิดผ่าน https หรือ localhost เท่านั้น', true);
-  });
-} else {
-  recognizer = new SpeechRecognitionCtor();
-  recognizer.lang = 'th-TH';
-  recognizer.interimResults = false;
-  recognizer.maxAlternatives = 1;
-  recognizer.continuous = false;
-
-  recognizer.onstart = () => {
-    listening = true;
-    micBtn.classList.add('listening');
-    showVoiceMessage('🎙 กำลังฟัง... พูดรหัสสาขาหรือชื่อสาขา', false);
+  window.onGoogleMapsReady = function(){
+    googleMapsLoaded = true;
+    document.getElementById('gmapConnectBtn').disabled = false;
+    document.getElementById('gmapOptimizeBtn').disabled = routeStops.length < 2;
+    setGmapStatus('✅ เชื่อมต่อ Google Maps สำเร็จ พร้อมจัดเส้นทางด้วยถนนจริง', false);
+    initGoogleMap();
   };
 
-  recognizer.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    const normalized = normalizeSpokenText(transcript);
-    const input = document.getElementById('searchInput');
-    input.value = normalized;
-    doSearch();
-    showVoiceMessage(`🎙 ได้ยิน: "${transcript}"`, false);
+  const script = document.createElement('script');
+  script.id = 'gmapScriptTag';
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=onGoogleMapsReady&v=weekly`;
+  script.async = true;
+  script.onerror = () => {
+    document.getElementById('gmapConnectBtn').disabled = false;
+    setGmapStatus('⚠ โหลดสคริปต์ Google Maps ไม่สำเร็จ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือกุญแจ API', true);
   };
+  document.head.appendChild(script);
+}
 
-  recognizer.onerror = (event) => {
-    let msg = '⚠ ไม่ได้ยินเสียง ลองใหม่อีกครั้ง';
-    if(event.error === 'not-allowed' || event.error === 'permission-denied'){
-      msg = isEmbedded
-        ? '⚠ หน้าต่างพรีวิวนี้ไม่ได้รับอนุญาตให้ใช้ไมค์ — กรุณากด "เปิดในแท็บใหม่/ดาวน์โหลด" แล้วเปิดไฟล์ในเบราว์เซอร์โดยตรง'
-        : '⚠ กรุณาอนุญาตให้เว็บนี้ใช้ไมโครโฟนในตั้งค่าเบราว์เซอร์';
-    } else if(event.error === 'no-speech'){
-      msg = '⚠ ไม่ได้ยินเสียงพูด ลองพูดใหม่อีกครั้ง';
-    } else if(event.error === 'audio-capture'){
-      msg = '⚠ ไม่พบไมโครโฟนในอุปกรณ์นี้';
-    } else if(event.error === 'network'){
-      msg = '⚠ ต้องต่ออินเทอร์เน็ตเพื่อใช้การแปลงเสียงเป็นข้อความ';
+function initGoogleMap(){
+  const mapDiv = document.getElementById('googleMap');
+  const center = routeStops.length
+    ? {lat: routeStops[0].lat, lng: routeStops[0].lng}
+    : {lat: 13.7563, lng: 100.5018}; // Bangkok fallback
+  gMap = new google.maps.Map(mapDiv, {zoom: 13, center});
+  gDirectionsService = new google.maps.DirectionsService();
+  gDirectionsRenderer = new google.maps.DirectionsRenderer({map: gMap, suppressMarkers: false});
+}
+
+function optimizeRouteGoogle(){
+  if(!googleMapsLoaded){
+    setGmapStatus('⚠ กรุณาเชื่อมต่อ Google Maps ก่อน (ใส่กุญแจ API ด้านบนแล้วกด "เชื่อมต่อ")', true);
+    return;
+  }
+  if(routeStops.length < 2) return;
+
+  const startId = Number(document.getElementById('startSelect').value);
+  const roundTrip = document.getElementById('roundTrip').checked;
+  const endId = roundTrip ? startId : Number(document.getElementById('endSelect').value);
+
+  const origin = routeStops.find(s => s.id === startId);
+  const destination = routeStops.find(s => s.id === endId);
+  const middleStops = routeStops.filter(s => s.id !== startId && (roundTrip || s.id !== endId));
+
+  // Directions API limit: origin + destination + up to 23 waypoints = 25 total stops per request.
+  if(middleStops.length > 23){
+    alert(`Google Directions API รองรับสูงสุด 25 จุดต่อคำขอ (มี ${routeStops.length} จุด) กรุณาแบ่งเป็นหลายรอบ หรือใช้ปุ่ม "ประมาณการเร็ว" แทน`);
+    return;
+  }
+
+  const waypoints = middleStops.map(s => ({location: {lat: s.lat, lng: s.lng}, stopover: true}));
+
+  document.getElementById('routeResult').innerHTML = '<div class="route-empty">⏳ กำลังคำนวณเส้นทางถนนจริง...</div>';
+
+  gDirectionsService.route({
+    origin: {lat: origin.lat, lng: origin.lng},
+    destination: {lat: destination.lat, lng: destination.lng},
+    waypoints,
+    optimizeWaypoints: true,
+    travelMode: google.maps.TravelMode.DRIVING
+  }, (result, status) => {
+    if(status !== 'OK'){
+      document.getElementById('routeResult').innerHTML = '';
+      const messages = {
+        REQUEST_DENIED: '⚠ คำขอถูกปฏิเสธ — ตรวจสอบว่าเปิดใช้งาน Directions API และตั้งค่า Billing ในกุญแจนี้แล้ว',
+        OVER_QUERY_LIMIT: '⚠ เกินโควต้าการใช้งาน Google Maps ของกุญแจนี้',
+        ZERO_RESULTS: '⚠ ไม่พบเส้นทางถนนระหว่างจุดที่เลือก ตรวจสอบพิกัดอีกครั้ง',
+        MAX_WAYPOINTS_EXCEEDED: '⚠ จุดแวะมากเกินไปสำหรับ Google Directions API',
+        NOT_FOUND: '⚠ ไม่พบตำแหน่งจากพิกัดที่ระบุ ตรวจสอบละติจูด/ลองจิจูดอีกครั้ง',
+        INVALID_REQUEST: '⚠ คำขอไม่ถูกต้อง ตรวจสอบพิกัดที่กรอก'
+      };
+      alert(messages[status] || `⚠ เกิดข้อผิดพลาด: ${status}`);
+      return;
     }
-    showVoiceMessage(msg, true);
-  };
 
-  recognizer.onend = () => {
-    listening = false;
-    micBtn.classList.remove('listening');
-    setTimeout(()=>{
-      voiceStatus.classList.remove('show');
-      searchHint.style.display = 'block';
-    }, 3000);
-  };
+    gDirectionsRenderer.setDirections(result);
+    document.getElementById('googleMap').style.display = 'block';
+    google.maps.event.trigger(gMap, 'resize');
+
+    const route = result.routes[0];
+    const legs = route.legs;
+    const waypointOrder = route.waypoint_order; // indices into `middleStops`
+
+    const orderedStops = [
+      origin,
+      ...waypointOrder.map(i => middleStops[i]),
+      destination
+    ];
+
+    let totalMeters = 0, totalSeconds = 0;
+    const legInfo = legs.map(leg => {
+      totalMeters += leg.distance.value;
+      totalSeconds += leg.duration.value;
+      return {distText: leg.distance.text, durText: leg.duration.text};
+    });
+
+    renderGoogleRouteResult(orderedStops, legInfo, totalMeters/1000, totalSeconds, roundTrip);
+  });
 }
 
-function toggleVoice(){
-  if(!recognizer){
-    if(isSecure) return; // handled by dedicated listener above for insecure context
-    return;
-  }
-  if(listening){
-    recognizer.stop();
-    return;
-  }
-  document.getElementById('searchInput').value = '';
-  try{
-    recognizer.start();
-  }catch(err){
-    showVoiceMessage('⚠ เริ่มไมค์ไม่ได้: ' + err.message, true);
-  }
+function renderGoogleRouteResult(orderedStops, legInfo, totalKm, totalSeconds, roundTrip){
+  const container = document.getElementById('routeResult');
+  const totalMin = Math.round(totalSeconds/60);
+  const hrs = Math.floor(totalMin/60), mins = totalMin%60;
+  const durText = hrs > 0 ? `${hrs} ชม. ${mins} นาที` : `${mins} นาที`;
+
+  const listItems = orderedStops.map((s, idx)=>{
+    const branch = lookupBranchName(s.orderNo);
+    const leg = idx < legInfo.length ? `${legInfo[idx].distText} (${legInfo[idx].durText}) →` : 'จุดสุดท้าย';
+    return `
+    <li>
+      <div class="route-seq">${idx+1}</div>
+      <div class="r-main">
+        <div class="r-order">${escapeHtml(s.orderNo)}</div>
+        ${branch ? `<div class="r-branch">${escapeHtml(branch)}</div>` : `<div class="r-branch">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</div>`}
+      </div>
+      <div class="r-dist">${leg}</div>
+    </li>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="route-summary">
+      <div class="m">จำนวนจุดส่ง<b>${orderedStops.length}</b></div>
+      <div class="m">ระยะทางรวม (ถนนจริง)<b>${totalKm.toFixed(2)} กม.</b></div>
+      <div class="m">เวลาโดยประมาณ<b>${durText}</b></div>
+      <div class="m">รูปแบบ<b>${roundTrip ? 'วนกลับจุดเริ่มต้น' : 'เที่ยวเดียว'}</b></div>
+    </div>
+    <ul class="route-list">${listItems}</ul>
+    <div class="desc" style="margin-top:10px;">* ระยะทางและเวลาจาก Google Maps Directions API (โหมดขับรถ) จัดลำดับจุดแวะให้ระยะทางรวมสั้นที่สุดแล้ว</div>
+  `;
 }
+
 </script>
 </body>
 </html>
