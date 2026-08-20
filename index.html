@@ -21,6 +21,9 @@
     --l5:#a23e48; /* สาย 5 suanplu */
     --l6:#6a4c93; /* สาย 6 bangrak-silom */
     --l7:#3d8f52; /* สาย 7 chula-silom */
+
+    --r1-color:#e0872c; /* รอบ 1 */
+    --r2-color:#2e6fab; /* รอบ 2 */
   }
 
   *{box-sizing:border-box;}
@@ -655,6 +658,52 @@
     margin-top:2px;
     display:block;
   }
+  .chart-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .chart-total-summary{
+    display:flex;
+    gap:8px;
+    flex:0 0 auto;
+  }
+  .chart-total-card{
+    text-align:center;
+    border-radius:10px;
+    padding:8px 16px;
+    color:#fff;
+    min-width:76px;
+  }
+  .chart-total-card .n{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:22px;
+    display:block;
+    line-height:1.1;
+    margin-top:2px;
+  }
+  .chart-total-card .l{
+    font-size:10.5px;
+    opacity:.9;
+    display:block;
+    white-space:nowrap;
+  }
+
+  .chart-legend{
+    display:flex;
+    gap:16px;
+    margin-top:10px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .legend-item{display:flex;align-items:center;gap:6px;}
+  .legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  #ordersChartWrap{margin-top:14px;}
+
   .order-toolbar{
     display:flex;
     gap:8px;
@@ -718,11 +767,19 @@
     flex:0 0 auto;
   }
   .order-row .o-main{flex:1;min-width:0;}
-  .order-row .o-name{font-weight:600;}
-  .order-row .o-order{
+  .order-row .o-name{
     font-family:'JetBrains Mono',monospace;
-    font-size:12px;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.02em;
+  }
+  .order-row .o-order{
+    font-size:12.5px;
     color:var(--ink-soft);
+  }
+  .order-row .o-order .o-code{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
   }
   .round-badge{
     font-family:'JetBrains Mono',monospace;
@@ -768,6 +825,7 @@
     <button class="tab-btn active" id="tabBtnSearch" onclick="switchTab('search')">ค้นหาสาขา</button>
     <button class="tab-btn" id="tabBtnOrders" onclick="switchTab('orders')">ออเดอร์</button>
     <button class="tab-btn" id="tabBtnRoute" onclick="switchTab('route')">ดูเส้นทางการจัดส่ง</button>
+    <button class="tab-btn" id="tabBtnSettings" onclick="switchTab('settings')">ตั้งค่าสายส่งและรถ</button>
   </div>
 
   <section id="viewSearch" class="view active">
@@ -845,6 +903,21 @@
 
     <div class="order-summary-grid" id="orderSummaryGrid"></div>
 
+    <div class="panel" id="ordersChartPanel" style="display:none;">
+      <div class="chart-head">
+        <div>
+          <h3>กราฟสรุปออเดอร์ตามสายและรอบส่ง</h3>
+          <div class="desc">จำนวนออเดอร์ที่บันทึกไว้ ณ ปัจจุบัน แยกตามสายส่งและรอบส่ง</div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--r1-color)"></span>รอบ 1 (13-16 น.)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--r2-color)"></span>รอบ 2 (19-22 น.)</span>
+          </div>
+        </div>
+        <div class="chart-total-summary" id="chartTotalSummary"></div>
+      </div>
+      <div id="ordersChartWrap"></div>
+    </div>
+
     <div class="order-toolbar">
       <select id="orderRoundFilter" onchange="renderOrdersTab()">
         <option value="all">ทุกรอบส่ง</option>
@@ -856,7 +929,46 @@
     </div>
 
     <div id="orderLineGroups"></div>
-    <div class="expiry-note">* ข้อมูลบันทึกไว้ในเครื่องนี้ (แคชเบราว์เซอร์) และจะหายไปอัตโนมัติหลังผ่านไป 24 ชั่วโมง</div>
+    <div class="expiry-note">* ข้อมูลบันทึกไว้ในเครื่องนี้ (แคชเบราว์เซอร์) และจะถูกล้างอัตโนมัติเมื่อข้ามวันใหม่ (เที่ยงคืน)</div>
+  </section>
+
+  <section id="viewSettings" class="view">
+    <div class="sub" style="margin-top:16px;">ตั้งค่าจำนวนรถ ชื่อคนขับ และสายที่รับผิดชอบ ข้อมูลนี้ซิงก์ผ่านส่วนกลาง แก้จากเครื่องไหนก็เห็นตรงกัน</div>
+
+    <div class="panel" id="cloudSyncPanel">
+      <h3>พื้นที่เก็บข้อมูลกลาง (Cloud Sync)</h3>
+      <div class="desc">
+        ไฟล์นี้เชื่อมต่อกับพื้นที่เก็บข้อมูลกลางไว้ให้แล้วโดยอัตโนมัติ — เปิดจากเครื่องไหนก็จะซิงก์ข้อมูลรถ/คนขับตรงกันทันที ไม่ต้องตั้งค่าเพิ่ม
+      </div>
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--ink-soft);">ตั้งค่าขั้นสูง / เปลี่ยนไปใช้ Bin อื่น</summary>
+        <div class="manual-row" style="margin-top:10px;">
+          <input id="cloudBinId" type="text" placeholder="Bin ID" style="flex:1 1 160px;">
+          <input id="cloudMasterKey" type="password" placeholder="X-Master-Key" style="flex:1 1 200px;">
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--ink-soft);">
+          <input type="checkbox" id="cloudRemember" checked>
+          <label for="cloudRemember">จดจำการเชื่อมต่อในเครื่องนี้ (บันทึก Bin ID/Key ไว้ในเบราว์เซอร์)</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="connectCloud()">เชื่อมต่อ</button>
+          <button class="btn btn-ghost" onclick="pullVehiclesFromCloud(true)">🔄 ดึงข้อมูลล่าสุด</button>
+          <button class="btn btn-danger" onclick="disconnectCloud()">ยกเลิกการเชื่อมต่อ</button>
+        </div>
+      </details>
+      <div class="desc" id="cloudStatus" style="margin-top:10px;">กำลังเชื่อมต่อ...</div>
+    </div>
+
+    <div class="panel">
+      <h3>เพิ่มรถ / คนขับ</h3>
+      <div class="desc">เพิ่มรถแต่ละคัน ตั้งชื่อคนขับ และกำหนดสายที่รับผิดชอบ (1 สาย = 1 คนขับ)</div>
+      <div class="manual-row">
+        <input id="vehDriverName" type="text" placeholder="ชื่อคนขับ" style="flex:1 1 160px;">
+        <select id="vehLineSelect" style="flex:0 0 140px;border:1.5px solid var(--line-border);border-radius:7px;padding:9px 10px;font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;"></select>
+        <button class="btn btn-primary" onclick="addVehicle()">+ เพิ่มรถ</button>
+      </div>
+      <div id="vehiclesListWrap" style="margin-top:14px;"></div>
+    </div>
   </section>
 
   <footer>
@@ -870,6 +982,18 @@
     <h3>บันทึกลงสายส่ง</h3>
     <div class="modal-branch" id="modalBranchInfo"></div>
     <div class="modal-field">
+      <label for="modalLineSelect">สายส่ง</label>
+      <select id="modalLineSelect" style="width:100%;border:1.5px solid var(--line-border);border-radius:8px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;outline:none;background:#fff;">
+        <option value="1">สาย 1</option>
+        <option value="2">สาย 2</option>
+        <option value="3">สาย 3</option>
+        <option value="4">สาย 4</option>
+        <option value="5">สาย 5</option>
+        <option value="6">สาย 6</option>
+        <option value="7">สาย 7</option>
+      </select>
+    </div>
+    <div class="modal-field" style="margin-top:14px;">
       <label for="modalOrderNo">เลขออเดอร์ (5 หลัก)</label>
       <input type="text" id="modalOrderNo" inputmode="numeric" maxlength="5" placeholder="เช่น 10234" autocomplete="off">
       <div class="modal-field-err" id="modalOrderErr">กรุณากรอกเลขออเดอร์ 5 หลัก</div>
@@ -918,7 +1042,7 @@ const DATA = {
     [13,"13959","Belle Park"],[14,"03193","นราธิวาส 24"],[15,"07481","สาธุประดิษฐ์ 15"],
     [16,"19869","สาธุประดิษฐ์ 11"],[17,"01232","สาธุประดิษฐ์ 6"],[18,"08740","จันทน์ 18"],
     [19,"04920","จันทร์ 16 แยก 6"],[20,"10136","จันทร์ 16 แยก 1"],[21,"00024","ศูนย์การค้าวรรัตน์"],
-    [22,"09891","จันทร์ 16 แยก 16"],[23,"22967","The room Sathron (จันทน์ 18/7)"]
+    [22,"09891","จันทร์ 16 แยก 16"]
   ],
   3:[
     [1,"04048","อยู่ดี 10"],[2,"07824","เจริญราษฎร์ 7"],[3,"03392","ราษฎร์อุทิศ 2"],
@@ -935,20 +1059,20 @@ const DATA = {
     [4,"18597","จันทน์ 42"],[5,"04674","เจริญกรุง 70"],[6,"01916","เจริญกรุง 69"],
     [7,"16180","เจริญกรุง ซ.56"],[8,"00470","เจริญกรุง 57"],[9,"00139","เจริญกรุง-67(แสงจันทร์)"],
     [10,"14920","เจริญกรุง ซ.63"],[11,"04112","เจริญราษฎร์ 2"],[12,"10783","จันทร์ 32"],
-    [13,"13100","เจริญราษฎร์ 1 แยก 9"],[14,"12123","THAI CC สมาคมหอการค้าไทย-จีน"],[15,"05410","สาทรสแควร์"],
-    [16,"22907","สาทรไพรม์"],[17,"00509","นราธิวาส ซ. 14"],[18,"08326","นราธิวาส 17"],
-    [19,"00298","พิชัย-2"],[20,"11496","สาทร 11 แยก 9"],[21,"08665","ชุมชนกุศลทอง"],
-    [22,"00198","เซนต์หลุยส์ ซอย3"],[23,"01039","กิตติพาณิชย์"],[24,"12049","จันทน์ 18/7 แยก 7"]
+    [13,"13100","เจริญราษฎร์ 1 แยก 9"],[14,"12123","THAI CC สมาคมหอการค้าไทย-จีน"],[15,"22907","สาทรไพรม์"],
+    [16,"00509","นราธิวาส ซ. 14"],[17,"08326","นราธิวาส 17"],[18,"00298","พิชัย-2"],
+    [19,"11496","สาทร 11 แยก 9"],[20,"08665","ชุมชนกุศลทอง"],[21,"00198","เซนต์หลุยส์ ซอย3"],
+    [22,"01039","กิตติพาณิชย์"],[23,"12049","จันทน์ 18/7 แยก 7"],[24,"22967","The room Sathron (จันทน์ 18/7)"]
   ],
   5:[
     [1,"19146","นางลิ้นจี่ซอย3"],[2,"04220","นางลิ้นจี่ ซอย 5"],[3,"16003","เย็นอากาศ 2"],
     [4,"16018","ซอยอมร"],[5,"04505","พระราม 3 ซอย 77"],[6,"07532","แกรนด์สาทร"],
     [7,"00738","สาธรคอนโด"],[8,"00553","ศรีบำเพ็ญ"],[9,"22732","Grande Centre Point ลุมพินี"],
-    [10,"11993","หอการค้าอินเดียไทย (สาทร ซอย)"],[11,"00793","ศาลาแดง (พระราม 4)"],[12,"14231","อาคารทิสโก้ สาทร premium"],
-    [13,"11713","โรงแรมเชดอน สาทร"],[14,"08457","สวนพลู การ์เด้น"],[15,"10670","สวนพลู ซอย 6"],
-    [16,"00671","สวนพลูวานิช"],[17,"00157","สวนพลู"],[18,"03995","สวนพลู ซอย 8"],
-    [19,"05356","สวนพลู-ศุภาลัย"],[20,"10288","นราธิวาส ซอย 7"],[21,"10254","บางกอกซิตี้-สาทร"],
-    [22,"06743","อาคารสาทรธานี"],[23,"01301","ซ.พิพัฒน์"],[24,"02433","Booth นราธิวาสราชนครินทร์ 4"]
+    [10,"11993","หอการค้าอินเดียไทย (สาทร ซอย)"],[11,"14231","อาคารทิสโก้ สาทร premium"],
+    [12,"11713","โรงแรมเชดอน สาทร"],[13,"08457","สวนพลู การ์เด้น"],[14,"10670","สวนพลู ซอย 6"],
+    [15,"00671","สวนพลูวานิช"],[16,"00157","สวนพลู"],[17,"03995","สวนพลู ซอย 8"],
+    [18,"05356","สวนพลู-ศุภาลัย"],[19,"10288","นราธิวาส ซอย 7"],[20,"10254","บางกอกซิตี้-สาทร"],
+    [21,"06743","อาคารสาทรธานี"],[22,"01301","ซ.พิพัฒน์"],[23,"02433","Booth นราธิวาสราชนครินทร์ 4"]
   ],
   6:[
     [1,"16095","BTS สุรศักดิ์"],[2,"15088","SVL House"],[3,"09939","ชาร์เตอร์สแควร์"],
@@ -958,7 +1082,8 @@ const DATA = {
     [13,"16172","RIVER CITY BANGKOK"],[14,"00365","ท่าน้ำสี่พระยา"],[15,"05109","ถนนสุรวงศ์"],
     [16,"14427","สีลมซอย 19"],[17,"05318","สีลม 26 (ซอยปราโมทย์)"],[18,"13156","ถนนปั้น (กลางซอย)"],
     [19,"05119","สีลม 22"],[20,"11991","สีลม ซอย 9 KCC"],[21,"07227","สาทร 10"],
-    [22,"08410","สาทร 12"],[23,"00810","สาธรใต้"],[24,"10646","อาคาร AIA สาทร ทาวเวอร์"]
+    [22,"08410","สาทร 12"],[23,"00810","สาธรใต้"],[24,"10646","อาคาร AIA สาทร ทาวเวอร์"],
+    [25,"05410","สาทรสแควร์"],[26,"00793","ศาลาแดง (พระราม 4)"]
   ],
   7:[
     [1,"02470","แก้วฟ้ามหานคร"],[2,"01756","ซ. แก้วฟ้า"],[3,"08876","สองพระ"],
@@ -1079,10 +1204,13 @@ function switchTab(tab){
   document.getElementById('viewSearch').classList.toggle('active', tab==='search');
   document.getElementById('viewRoute').classList.toggle('active', tab==='route');
   document.getElementById('viewOrders').classList.toggle('active', tab==='orders');
+  document.getElementById('viewSettings').classList.toggle('active', tab==='settings');
   document.getElementById('tabBtnSearch').classList.toggle('active', tab==='search');
   document.getElementById('tabBtnRoute').classList.toggle('active', tab==='route');
   document.getElementById('tabBtnOrders').classList.toggle('active', tab==='orders');
+  document.getElementById('tabBtnSettings').classList.toggle('active', tab==='settings');
   if(tab === 'orders') renderOrdersTab();
+  if(tab === 'settings') renderVehiclesList();
 }
 
 /* ---------- route planner: state ---------- */
@@ -1376,24 +1504,31 @@ function renderRouteSVG(stops, roundTrip){
 
 
 
-/* ---------- saved orders: persistence (localStorage, 24h TTL) ---------- */
-const ORDERS_STORAGE_KEY = 'route_finder_saved_orders_v1';
-const ORDERS_TTL_MS = 24 * 60 * 60 * 1000;
+/* ---------- saved orders: persistence (localStorage, resets at midnight each day) ---------- */
+const ORDERS_STORAGE_KEY = 'route_finder_saved_orders_v2';
 let storageAvailable = true;
 let savedOrders = [];
+
+function todayKey(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
 
 function loadSavedOrders(){
   try{
     const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
     if(!raw) return [];
     const parsed = JSON.parse(raw);
-    const now = Date.now();
-    const fresh = Array.isArray(parsed) ? parsed.filter(o => o && o.ts && (now - o.ts) < ORDERS_TTL_MS) : [];
-    if(fresh.length !== (parsed || []).length){
-      // some entries expired — write back the trimmed list
-      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(fresh));
+    if(!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.orders)) return [];
+    if(parsed.day !== todayKey()){
+      // ข้ามวันแล้ว — เคลียร์แคชอัตโนมัติ
+      localStorage.removeItem(ORDERS_STORAGE_KEY);
+      return [];
     }
-    return fresh;
+    return parsed.orders;
   }catch(err){
     storageAvailable = false;
     return [];
@@ -1402,13 +1537,267 @@ function loadSavedOrders(){
 
 function persistSavedOrders(){
   try{
-    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(savedOrders));
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify({day: todayKey(), orders: savedOrders}));
   }catch(err){
     storageAvailable = false;
   }
 }
 
 savedOrders = loadSavedOrders();
+
+/* ---------- vehicles / drivers: local cache + cloud sync (jsonbin.io) ---------- */
+// ฝัง Bin ID / Master Key ไว้ในไฟล์นี้เพื่อให้ทุกเครื่องเชื่อมต่ออัตโนมัติโดยไม่ต้องกรอกเอง
+// ⚠️ ไฟล์นี้มีกุญแจที่เขียนข้อมูลได้ฝังอยู่ — อย่าเผยแพร่ไฟล์นี้ในที่สาธารณะ
+const EMBEDDED_BIN_ID = '6a872f73f5f4af5e292db45b';
+const EMBEDDED_MASTER_KEY = '$2a$10$8xkA.NfoukTdgwyEWVSyxudfXxvTQr/v60yEk/huHjhWilf9hr8gG';
+
+const VEHICLES_CACHE_KEY = 'route_finder_vehicles_cache_v1';
+const CLOUD_CREDS_KEY = 'route_finder_cloud_creds_v1';
+let vehicles = [];
+let cloudBinId = '';
+let cloudMasterKey = '';
+let cloudConnected = false;
+
+function loadVehicleCache(){
+  try{
+    const raw = localStorage.getItem(VEHICLES_CACHE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(err){ return []; }
+}
+function saveVehicleCache(){
+  try{ localStorage.setItem(VEHICLES_CACHE_KEY, JSON.stringify(vehicles)); }catch(err){ /* ignore */ }
+}
+function loadCloudCreds(){
+  try{
+    const raw = localStorage.getItem(CLOUD_CREDS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(err){ return null; }
+}
+function saveCloudCreds(binId, masterKey){
+  try{ localStorage.setItem(CLOUD_CREDS_KEY, JSON.stringify({binId, masterKey})); }catch(err){ /* ignore */ }
+}
+function clearCloudCreds(){
+  try{ localStorage.removeItem(CLOUD_CREDS_KEY); }catch(err){ /* ignore */ }
+}
+
+vehicles = loadVehicleCache();
+
+function setCloudStatus(msg, isError){
+  const el = document.getElementById('cloudStatus');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? '#b3261e' : 'var(--ink-soft)';
+}
+
+function describeCloudError(err){
+  const isNetworkBlock = err instanceof TypeError && /fetch/i.test(err.message);
+  if(isNetworkBlock){
+    return window.self !== window.top
+      ? 'เชื่อมต่อไม่สำเร็จ (Failed to fetch) — เพราะหน้าพรีวิวของ Claude บล็อกการเชื่อมต่อออกไปยัง jsonbin.io กรุณาดาวน์โหลดไฟล์นี้แล้วเปิดด้วย Chrome/Edge โดยตรง (ไม่ใช่ปัญหาที่ Bin ID/Key ของคุณ)'
+      : 'เชื่อมต่อไม่สำเร็จ (Failed to fetch) — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือลองปิดโปรแกรมบล็อกโฆษณา/VPN แล้วลองใหม่';
+  }
+  return err.message;
+}
+
+async function pullVehiclesFromCloud(manual){
+  if(!cloudConnected) return;
+  try{
+    if(manual) setCloudStatus('⏳ กำลังดึงข้อมูลล่าสุด...', false);
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudBinId}/latest`, {
+      headers: {'X-Master-Key': cloudMasterKey, 'X-Bin-Meta': 'false'}
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    vehicles = Array.isArray(data.vehicles) ? data.vehicles : [];
+    saveVehicleCache();
+    renderVehiclesList();
+    if(document.getElementById('viewOrders').classList.contains('active')) renderOrdersTab();
+    setCloudStatus('✅ เชื่อมต่อแล้ว ข้อมูลนี้ตรงกับส่วนกลาง (อัปเดตล่าสุด ' + new Date().toLocaleTimeString('th-TH') + ')', false);
+    if(manual) showToast('ดึงข้อมูลล่าสุดจากส่วนกลางแล้ว');
+  }catch(err){
+    setCloudStatus('⚠ ดึงข้อมูลจากส่วนกลางไม่สำเร็จ: ' + describeCloudError(err), true);
+  }
+}
+
+async function pushVehiclesToCloud(){
+  saveVehicleCache();
+  if(!cloudConnected) return;
+  try{
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudBinId}`, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json', 'X-Master-Key': cloudMasterKey},
+      body: JSON.stringify({vehicles})
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    setCloudStatus('✅ บันทึกขึ้นส่วนกลางแล้ว (อัปเดตล่าสุด ' + new Date().toLocaleTimeString('th-TH') + ')', false);
+  }catch(err){
+    setCloudStatus('⚠ บันทึกขึ้นส่วนกลางไม่สำเร็จ: ' + describeCloudError(err) + ' — การเปลี่ยนแปลงถูกเก็บไว้ในเครื่องนี้ก่อน ลองกด "ดึงข้อมูลล่าสุด" ภายหลัง', true);
+  }
+}
+
+function connectCloud(){
+  const binId = document.getElementById('cloudBinId').value.trim();
+  const masterKey = document.getElementById('cloudMasterKey').value.trim();
+  const remember = document.getElementById('cloudRemember').checked;
+  if(!binId || !masterKey){
+    setCloudStatus('⚠ กรุณากรอก Bin ID และ Master Key ให้ครบ', true);
+    return;
+  }
+  cloudBinId = binId;
+  cloudMasterKey = masterKey;
+  cloudConnected = true;
+  if(remember) saveCloudCreds(binId, masterKey); else clearCloudCreds();
+  pullVehiclesFromCloud(false);
+}
+
+function disconnectCloud(){
+  cloudConnected = false;
+  cloudBinId = '';
+  cloudMasterKey = '';
+  clearCloudCreds();
+  setCloudStatus('ยกเลิกการเชื่อมต่อแล้ว ข้อมูลจะบันทึกไว้ในเครื่องนี้เท่านั้น', false);
+}
+
+function findVehicleByLine(line, excludeId){
+  return vehicles.find(v => v.line === line && v.id !== excludeId);
+}
+
+function addVehicle(){
+  const nameInput = document.getElementById('vehDriverName');
+  const lineSelect = document.getElementById('vehLineSelect');
+  const name = nameInput.value.trim();
+  const line = lineSelect.value ? Number(lineSelect.value) : null;
+  if(!name){
+    alert('กรุณากรอกชื่อคนขับ');
+    return;
+  }
+  if(line){
+    const conflict = findVehicleByLine(line, null);
+    if(conflict){
+      alert(`สาย ${line} มีคนขับ "${conflict.driverName}" รับผิดชอบอยู่แล้ว\n1 สายกำหนดคนขับได้เพียงคนเดียว กรุณาเลือกสายอื่น หรือไปแก้ไข/ลบรายการเดิมก่อน`);
+      return;
+    }
+  }
+  vehicles.push({
+    id: 'v' + Date.now() + Math.random().toString(36).slice(2,6),
+    driverName: name,
+    line
+  });
+  nameInput.value = '';
+  lineSelect.value = '';
+  pushVehiclesToCloud();
+  renderVehiclesList();
+  if(document.getElementById('viewOrders').classList.contains('active')) renderOrdersTab();
+}
+
+function updateVehicleField(id, field, value){
+  const v = vehicles.find(v => v.id === id);
+  if(!v) return;
+
+  if(field === 'line'){
+    const newLine = value ? Number(value) : null;
+    if(newLine){
+      const conflict = findVehicleByLine(newLine, id);
+      if(conflict){
+        alert(`สาย ${newLine} มีคนขับ "${conflict.driverName}" รับผิดชอบอยู่แล้ว\n1 สายกำหนดคนขับได้เพียงคนเดียว กรุณาเลือกสายอื่น หรือไปแก้ไข/ลบรายการเดิมก่อน`);
+        renderVehiclesList(); // reset the <select> back to its actual current value
+        return;
+      }
+    }
+    v.line = newLine;
+  } else {
+    v[field] = value;
+  }
+
+  pushVehiclesToCloud();
+  if(document.getElementById('viewOrders').classList.contains('active')) renderOrdersTab();
+}
+
+function deleteVehicle(id){
+  if(!confirm('ลบรถ/คนขับคนนี้หรือไม่?')) return;
+  vehicles = vehicles.filter(v => v.id !== id);
+  pushVehiclesToCloud();
+  renderVehiclesList();
+  if(document.getElementById('viewOrders').classList.contains('active')) renderOrdersTab();
+}
+
+function getDriverForLine(line){
+  const v = vehicles.find(v => v.line === line);
+  return v ? v.driverName : null;
+}
+
+function lineOptionsHtml(selectedLine, excludeId){
+  let html = `<option value="" ${!selectedLine ? 'selected' : ''}>ไม่ระบุสาย</option>`;
+  for(let n = 1; n <= 7; n++){
+    const occupant = findVehicleByLine(n, excludeId);
+    const disabled = occupant ? 'disabled' : '';
+    const label = occupant ? `สาย ${n} (ไม่ว่าง: ${escapeHtml(occupant.driverName)})` : `สาย ${n}`;
+    const selected = selectedLine === n ? 'selected' : '';
+    html += `<option value="${n}" ${selected} ${disabled}>${label}</option>`;
+  }
+  return html;
+}
+
+function renderVehiclesList(){
+  const addSelect = document.getElementById('vehLineSelect');
+  if(addSelect){
+    const prevVal = addSelect.value;
+    addSelect.innerHTML = lineOptionsHtml(null, null);
+    // keep the staff's in-progress selection if it's still available
+    if([...addSelect.options].some(o => o.value === prevVal && !o.disabled)) addSelect.value = prevVal;
+  }
+
+  const wrap = document.getElementById('vehiclesListWrap');
+  if(!wrap) return;
+  if(vehicles.length === 0){
+    wrap.innerHTML = '<div class="order-empty">ยังไม่มีรถ/คนขับที่ตั้งค่าไว้ — เพิ่มรายการด้านบน</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="stops-table-wrap" style="max-height:none;">
+      <table>
+        <thead><tr><th>คนขับ</th><th>สายที่รับผิดชอบ</th><th></th></tr></thead>
+        <tbody>
+          ${vehicles.map(v => `
+            <tr>
+              <td>
+                <input type="text" value="${escapeAttr(v.driverName)}"
+                  style="width:100%;border:1px solid var(--line-border);border-radius:6px;padding:6px 8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;"
+                  onchange="updateVehicleField('${v.id}','driverName',this.value)">
+              </td>
+              <td>
+                <select style="border:1px solid var(--line-border);border-radius:6px;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:12.5px;outline:none;"
+                  onchange="updateVehicleField('${v.id}','line',this.value)">
+                  ${lineOptionsHtml(v.line, v.id)}
+                </select>
+              </td>
+              <td><button class="del-btn" onclick="deleteVehicle('${v.id}')" title="ลบ">✕</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="desc" style="margin-top:10px;">* 1 สายกำหนดคนขับได้เพียงคนเดียว แต่คนขับ 1 คนรับผิดชอบหลายสายได้ (เพิ่มเป็นหลายแถวโดยใช้ชื่อเดิม)</div>`;
+}
+
+// auto-connect to cloud sync — embedded credentials take priority, otherwise fall back to remembered device creds
+(function initCloudSync(){
+  const embedded = EMBEDDED_BIN_ID && EMBEDDED_MASTER_KEY;
+  const creds = embedded ? {binId: EMBEDDED_BIN_ID, masterKey: EMBEDDED_MASTER_KEY} : loadCloudCreds();
+
+  if(creds && creds.binId && creds.masterKey){
+    cloudBinId = creds.binId;
+    cloudMasterKey = creds.masterKey;
+    cloudConnected = true;
+    // defer to allow DOM elements (cloudBinId/cloudMasterKey inputs, status area) to exist
+    setTimeout(()=>{
+      const binInput = document.getElementById('cloudBinId');
+      const keyInput = document.getElementById('cloudMasterKey');
+      if(binInput) binInput.value = creds.binId;
+      if(keyInput) keyInput.value = creds.masterKey;
+      pullVehiclesFromCloud(false);
+    }, 0);
+  }
+})();
 
 /* ---------- toast ---------- */
 let toastTimer = null;
@@ -1431,10 +1820,18 @@ function defaultRound(){
   return 1;                            // เลยรอบ 2 ของวันนี้แล้ว -> เตรียมรอบ 1 ของรอบถัดไป
 }
 
+function getStopInLine(code, line){
+  const rows = DATA[line];
+  if(!rows) return null;
+  const hit = rows.find(r => r[1] === code);
+  return hit ? hit[0] : null;
+}
+
 function openSaveModal(code, name, line, stop){
   pendingBranch = {code, name, line: Number(line), stop: Number(stop)};
   document.getElementById('modalBranchInfo').innerHTML =
-    `<b>${escapeHtml(name)}</b><br>รหัส ${escapeHtml(code)} · สาย ${line}`;
+    `<b>${escapeHtml(name)}</b><br>รหัส ${escapeHtml(code)} · สายเดิม: สาย ${line}`;
+  document.getElementById('modalLineSelect').value = String(line);
   document.getElementById('modalOrderNo').value = '';
   document.getElementById('modalOrderErr').classList.remove('show');
 
@@ -1463,6 +1860,8 @@ function confirmSaveOrder(){
   errEl.classList.remove('show');
 
   const round = document.getElementById('modalRound2').checked ? 2 : 1;
+  const selectedLine = Number(document.getElementById('modalLineSelect').value);
+  const stopInSelectedLine = getStopInLine(pendingBranch.code, selectedLine) ?? pendingBranch.stop ?? null;
 
   const dup = savedOrders.find(o => o.orderNo === orderNo);
   if(dup){
@@ -1474,14 +1873,14 @@ function confirmSaveOrder(){
     id: 'o' + Date.now() + Math.random().toString(36).slice(2,7),
     code: pendingBranch.code,
     name: pendingBranch.name,
-    line: pendingBranch.line,
-    stop: pendingBranch.stop,
+    line: selectedLine,
+    stop: stopInSelectedLine,
     orderNo,
     round,
     ts: Date.now()
   });
   persistSavedOrders();
-  showToast(`บันทึกออเดอร์ ${orderNo} ลงสาย ${pendingBranch.line} แล้ว${storageAvailable ? '' : ' (ชั่วคราว — แคชใช้ไม่ได้ในหน้านี้)'}`);
+  showToast(`บันทึกออเดอร์ ${orderNo} ลงสาย ${selectedLine} แล้ว${storageAvailable ? '' : ' (ชั่วคราว — แคชใช้ไม่ได้ในหน้านี้)'}`);
   closeSaveModal();
 
   if(document.getElementById('viewOrders').classList.contains('active')) renderOrdersTab();
@@ -1531,6 +1930,60 @@ function copyLineList(line){
   }
 }
 
+function renderOrdersChart(lineCounts){
+  const wrap = document.getElementById('ordersChartWrap');
+  const totalAll = lineCounts.reduce((s,c)=> s + c.total, 0);
+
+  if(totalAll === 0){
+    wrap.innerHTML = `<div class="order-empty" style="padding:30px 10px;">ยังไม่มีออเดอร์บันทึกไว้ — กราฟจะแสดงเมื่อมีการบันทึกออเดอร์อย่างน้อย 1 รายการ</div>`;
+    return;
+  }
+
+  const W = 640, H = 230, PAD_L = 34, PAD_R = 16, PAD_T = 22, PAD_B = 32;
+  const plotW = W - PAD_L - PAD_R;
+  const plotH = H - PAD_T - PAD_B;
+  const n = lineCounts.length;
+  const xStep = n > 1 ? plotW / (n - 1) : 0;
+  const maxVal = Math.max(1, ...lineCounts.map(c => Math.max(c.r1, c.r2)));
+
+  const xAt = i => PAD_L + i * xStep;
+  const yAt = v => PAD_T + plotH - (v / maxVal) * plotH;
+
+  // horizontal gridlines with value labels
+  const gridSteps = 4;
+  let gridSvg = '';
+  for(let s = 0; s <= gridSteps; s++){
+    const val = Math.round((maxVal / gridSteps) * s);
+    const y = yAt(val);
+    gridSvg += `<line x1="${PAD_L}" y1="${y}" x2="${W-PAD_R}" y2="${y}" stroke="#e5e7e1" stroke-width="1"/>
+      <text x="${PAD_L-8}" y="${y+3}" text-anchor="end" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#8a8d84">${val}</text>`;
+  }
+
+  const r1Points = lineCounts.map((c,i)=> `${xAt(i)},${yAt(c.r1)}`).join(' ');
+  const r2Points = lineCounts.map((c,i)=> `${xAt(i)},${yAt(c.r2)}`).join(' ');
+
+  const r1Dots = lineCounts.map((c,i)=> `
+      <circle cx="${xAt(i)}" cy="${yAt(c.r1)}" r="4" fill="var(--r1-color)" stroke="#fff" stroke-width="1.5"/>
+      ${c.r1 > 0 ? `<text x="${xAt(i)}" y="${yAt(c.r1)-9}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--r1-color)">${c.r1}</text>` : ''}`).join('');
+
+  const r2Dots = lineCounts.map((c,i)=> `
+      <circle cx="${xAt(i)}" cy="${yAt(c.r2)}" r="4" fill="var(--r2-color)" stroke="#fff" stroke-width="1.5"/>
+      ${c.r2 > 0 ? `<text x="${xAt(i)}" y="${yAt(c.r2)-9}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--r2-color)">${c.r2}</text>` : ''}`).join('');
+
+  const xLabels = lineCounts.map((c,i)=>
+    `<text x="${xAt(i)}" y="${H-10}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#4b5563">สาย ${c.line}</text>`).join('');
+
+  wrap.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+      ${gridSvg}
+      <polyline points="${r1Points}" fill="none" stroke="var(--r1-color)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${r2Points}" fill="none" stroke="var(--r2-color)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${r1Dots}
+      ${r2Dots}
+      ${xLabels}
+    </svg>`;
+}
+
 function renderOrdersTab(){
   savedOrders = loadSavedOrders(); // re-check TTL each time the tab is viewed
   const roundFilter = document.getElementById('orderRoundFilter').value;
@@ -1538,21 +1991,41 @@ function renderOrdersTab(){
 
   // summary grid — always reflects ALL saved orders regardless of filter
   const summaryGrid = document.getElementById('orderSummaryGrid');
+  const chartPanel = document.getElementById('ordersChartPanel');
+  const lineCounts = Object.keys(DATA).map(line=>{
+    const lineNum = Number(line);
+    const inLine = savedOrders.filter(o => o.line === lineNum);
+    return {
+      line: lineNum,
+      r1: inLine.filter(o => o.round === 1).length,
+      r2: inLine.filter(o => o.round === 2).length,
+      total: inLine.length
+    };
+  });
+
   if(savedOrders.length === 0){
     summaryGrid.innerHTML = '';
   } else {
-    summaryGrid.innerHTML = Object.keys(DATA).map(line=>{
-      const lineNum = Number(line);
-      const inLine = savedOrders.filter(o => o.line === lineNum);
-      const r1 = inLine.filter(o => o.round === 1).length;
-      const r2 = inLine.filter(o => o.round === 2).length;
-      return `<div class="order-summary-card" style="background:${LINE_COLORS[line]}">
-        <span class="num">สาย ${line}</span>
-        <span class="cnt">${inLine.length} ออเดอร์</span>
-        <span class="rounds">รอบ1: ${r1} · รอบ2: ${r2}</span>
-      </div>`;
-    }).join('');
+    summaryGrid.innerHTML = lineCounts.map(c=>`
+      <div class="order-summary-card" style="background:${LINE_COLORS[c.line]}">
+        <span class="num">สาย ${c.line}</span>
+        <span class="cnt">${c.total} ออเดอร์</span>
+        <span class="rounds">รอบ1: ${c.r1} · รอบ2: ${c.r2}</span>
+      </div>`).join('');
   }
+  chartPanel.style.display = 'block';
+  const totalR1 = lineCounts.reduce((s,c)=> s + c.r1, 0);
+  const totalR2 = lineCounts.reduce((s,c)=> s + c.r2, 0);
+  document.getElementById('chartTotalSummary').innerHTML = `
+    <div class="chart-total-card" style="background:var(--r1-color)">
+      <span class="l">รอบ 1 ทั้งหมด</span>
+      <span class="n">${totalR1}</span>
+    </div>
+    <div class="chart-total-card" style="background:var(--r2-color)">
+      <span class="l">รอบ 2 ทั้งหมด</span>
+      <span class="n">${totalR2}</span>
+    </div>`;
+  renderOrdersChart(lineCounts);
 
   const groupsEl = document.getElementById('orderLineGroups');
 
@@ -1577,10 +2050,11 @@ function renderOrdersTab(){
     .sort((a,b)=>a-b)
     .map(line=>{
       const items = byLine[line].sort((a,b)=> (a.stop||0)-(b.stop||0));
+      const driverName = getDriverForLine(Number(line));
       return `
       <div class="order-line-group">
         <div class="order-line-head" style="background:${LINE_COLORS[line]}">
-          <div class="t">สาย ${line} · ${items.length} ออเดอร์</div>
+          <div class="t">สาย ${line} · ชื่อคนขับรถ : ${escapeHtml(driverName || 'ยังไม่ระบุ')}</div>
           <div class="actions">
             <button onclick="copyLineList(${line})">คัดลอก</button>
             <button onclick="clearLineOrders(${line})">ล้างสายนี้</button>
@@ -1590,8 +2064,8 @@ function renderOrdersTab(){
           <div class="order-row">
             <span class="o-stop">${o.stop || '-'}</span>
             <div class="o-main">
-              <div class="o-name">${escapeHtml(o.name)}</div>
-              <div class="o-order">ออเดอร์ ${escapeHtml(o.orderNo)} · รหัส ${escapeHtml(o.code)}</div>
+              <div class="o-name">เลขออเดอร์ : ${escapeHtml(o.orderNo)}</div>
+              <div class="o-order"><span class="o-code">${escapeHtml(o.code)}</span> · ${escapeHtml(o.name)}</div>
             </div>
             <span class="round-badge r${o.round}">รอบ ${o.round}</span>
             <button class="del-btn" onclick="deleteOrder('${o.id}')" title="ลบ">✕</button>
